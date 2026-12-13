@@ -22,7 +22,7 @@
         "qrcode": "^1.5.4",
         "react": "^19.2.8",
         "reflect-metadata": "^0.2.2",
-        "xadesjs": "^2.6.7",
+        "xadesjs": "^3.1.0",
         "xmldsigjs": "^2.8.7",
         "xpath": "^0.0.34",
         "zod": "^4.4.3",
@@ -558,7 +558,7 @@
 
     "wrap-ansi": ["wrap-ansi@6.2.0", "", { "dependencies": { "ansi-styles": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0" } }, "sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA=="],
 
-    "xadesjs": ["xadesjs@2.6.7", "", { "dependencies": { "xml-core": "^1.2.5", "xmldsigjs": "^2.8.7" } }, "sha512-UkTuXtDcpcPj15kpC3jV2/2mfCYCDVWerErhwXFii7zkEFYDKtCd/FQDOuG6j282gYgWqnUXKHnoKDkRPN2cTw=="],
+    "xadesjs": ["xadesjs@3.1.0", "", { "peerDependencies": { "xml-core": "^3.1.0", "xmldsigjs": "^3.1.0" } }, "sha512-NP1YPXxIFl8e4x/noICDRRnAMgXYVpFIE4DhQ3Qc4uMztDVCHE1EekwVQ9TwogPSWl7ktHUDM5jpJD/zNdxfPg=="],
 
     "xml-core": ["xml-core@1.2.5", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "@xmldom/xmldom": "^0.8.10", "xpath": "^0.0.34" } }, "sha512-fr5nZwVzTZAp+/EqXDD7VOn82OOwgICMNh3mA2TGscxVyiAc8FhoQrCsMLgjEI43fioy17Zx+QLlNz6lqJjl9Q=="],
 
