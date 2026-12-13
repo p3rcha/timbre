@@ -28,34 +28,34 @@
     "test:kms": "RUN_TRANSIT_INTEGRATION_TESTS=true bun test src/lib/kms/transit.integration.test.ts"
   },
   "dependencies": {
-    "@hono/zod-openapi": "^1.5.1",
+    "@hono/zod-openapi": "^1.6.4",
     "@peculiar/webcrypto": "^1.7.1",
     "@peculiar/x509": "^2.0.0",
-    "@react-pdf/renderer": "^4.8.1",
-    "@scalar/hono-api-reference": "^0.11.11",
-    "@sentry/bun": "11.1.0",
-    "@xmldom/xmldom": "^0.9.10",
-    "bullmq": "^6.3.4",
+    "@react-pdf/renderer": "^4.9.2",
+    "@scalar/hono-api-reference": "^0.12.30",
+    "@sentry/bun": "11.25.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "bullmq": "^6.7.13",
     "decimal.js": "^10.6.0",
-    "drizzle-orm": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.12.30",
     "ioredis": "^5.11.1",
-    "node-forge": "^1.4.0",
+    "node-forge": "^1.4.4",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
-    "react": "^19.2.8",
+    "react": "^19.3.1",
     "reflect-metadata": "^0.2.2",
     "xadesjs": "^3.1.0",
     "xmldsigjs": "^2.8.7",
-    "xpath": "^0.0.34",
-    "zod": "^4.4.3"
+    "xpath": "^0.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/bun": "^1.3.14",
+    "@types/bun": "^1.4.5",
     "@types/node-forge": "^1.3.14",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.2.18",
-    "drizzle-kit": "^0.31.10",
+    "@types/react": "^19.3.3",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"
   }
 }
