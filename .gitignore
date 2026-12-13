@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+services/core/node_modules
+services/core/dist
+# Hacienda sandbox acceptance credentials mounted into the containers.
+secrets/
+
+# credentials dropped at repo root
+certificate.p12
+IdP.txt
+*.p12
+# The one non-production, self-signed fixture (see its README).
+!services/core/test/fixtures/certificates/test-only.p12
+
+# OS junk
+.DS_Store
+
+# Load-run reports (compose.load.yaml bind-mounts this). Evidence of a run,
+# not source; regenerate by running the load driver.
+load-runs/

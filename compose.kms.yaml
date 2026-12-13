@@ -1,0 +1,78 @@
+# OpenBao as Timbre's key manager, for local development and the gated
+# integration test. Use it as an OVERLAY:
+#
+#   docker compose -f compose.yaml -f compose.kms.yaml up -d
+#   docker compose -f compose.yaml -f compose.kms.yaml exec api bun run kms:init
+#
+# ## Why OpenBao and not Vault
+#
+# HashiCorp Vault moved to the BUSL in 2023 and is no longer open source.
+# OpenBao is the Linux Foundation's MPL-2.0 fork, API-compatible, and is what a
+# self-hoster can run without a licence conversation.
+#
+# ## This is a DEVELOPMENT configuration
+#
+# `-dev` mode keeps everything in memory, unseals itself and uses a fixed root
+# token. Every one of those is exactly wrong for production, which needs
+# persistent storage, a real unseal or auto-unseal story, and a scoped AppRole
+# token rather than root. The point of this file is to make the Transit path
+# runnable and testable in one command, not to model an operation.
+#
+# The consequence worth stating plainly: restarting this container DESTROYS the
+# Transit key, and every secret sealed under it becomes unreadable. That is
+# acceptable for a development database seeded from scratch and would be a
+# catastrophe anywhere else.
+
+name: timbre
+
+x-transit-environment: &transit-environment
+  TIMBRE_TRANSIT_URL: "http://openbao:8200"
+  TIMBRE_TRANSIT_TOKEN: "${TIMBRE_TRANSIT_TOKEN:-timbre-dev-root}"
+  TIMBRE_TRANSIT_KEY_NAME: "${TIMBRE_TRANSIT_KEY_NAME:-timbre-secrets}"
+  TIMBRE_TRANSIT_MOUNT: "${TIMBRE_TRANSIT_MOUNT:-transit}"
+  TIMBRE_TRANSIT_TIMEOUT_MS: "${TIMBRE_TRANSIT_TIMEOUT_MS:-5000}"
+
+services:
+  openbao:
+    image: openbao/openbao:2.4.1
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      # Development only. A production token is scoped, expiring, and never
+      # written into a file that lives in the repository.
+      BAO_DEV_ROOT_TOKEN_ID: "${TIMBRE_TRANSIT_TOKEN:-timbre-dev-root}"
+      BAO_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    cap_add:
+      # OpenBao locks its memory so key material cannot be swapped to disk.
+      - IPC_LOCK
+    ports:
+      - "127.0.0.1:${OPENBAO_HOST_PORT:-8200}:8200"
+    healthcheck:
+      test:
+        - CMD
+        - bao
+        - status
+        - -address=http://127.0.0.1:8200
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - core
+
+  api:
+    environment:
+      <<: *transit-environment
+    depends_on:
+      openbao:
+        condition: service_healthy
+
+  worker:
+    environment:
+      <<: *transit-environment
+    depends_on:
+      openbao:
+        condition: service_healthy
+
+networks:
+  core:
+    driver: bridge

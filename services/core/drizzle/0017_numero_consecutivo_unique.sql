@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "electronic_invoices_issuer_env_numero_consecutivo_unique" ON "electronic_invoices" USING btree ("issuer_id","environment","numero_consecutivo") WHERE "electronic_invoices"."numero_consecutivo" is not null;

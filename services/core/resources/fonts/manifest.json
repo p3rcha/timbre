@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "typeface": "IBM Plex Sans",
+  "retrievedAt": "2026-08-26",
+  "artifacts": [
+    {
+      "id": "ibm-plex-sans-regular",
+      "title": "IBM Plex Sans Regular (400)",
+      "authority": "IBM Corp.",
+      "url": "https://registry.npmjs.org/@ibm/plex/-/plex-5.1.3.tgz",
+      "sourcePath": "IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf",
+      "localPath": "IBMPlexSans-Regular.ttf",
+      "sha256": "208607f209c1277f4e998624d163d4a5c8c562ddc48bdadbb4393e21c21772da",
+      "vendored": true,
+      "retrievedAt": "2026-08-26",
+      "license": "SIL Open Font License 1.1",
+      "redistribution": "OFL 1.1 grants embedding in a document and redistribution of the font files, provided this manifest's LICENSE.txt travels with them and the Reserved Font Name \"Plex\" is not used for a modified copy. The bytes here are unmodified.",
+      "usage": "Body text of the printed representation. Registered with @react-pdf/renderer as family \"IBM Plex Sans\", weight 400."
+    },
+    {
+      "id": "ibm-plex-sans-semibold",
+      "title": "IBM Plex Sans SemiBold (600)",
+      "authority": "IBM Corp.",
+      "url": "https://registry.npmjs.org/@ibm/plex/-/plex-5.1.3.tgz",
+      "sourcePath": "IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-SemiBold.ttf",
+      "localPath": "IBMPlexSans-SemiBold.ttf",
+      "sha256": "af6c713f4b5066cf70eacc114b0dcd446f5b3516bb4f61bf0d70837c6cff288c",
+      "vendored": true,
+      "retrievedAt": "2026-08-26",
+      "license": "SIL Open Font License 1.1",
+      "redistribution": "OFL 1.1 grants embedding in a document and redistribution of the font files, provided this manifest's LICENSE.txt travels with them and the Reserved Font Name \"Plex\" is not used for a modified copy. The bytes here are unmodified.",
+      "usage": "Field labels, table headers and the resumen rows. Registered as family \"IBM Plex Sans\", weight 600."
+    },
+    {
+      "id": "ibm-plex-sans-bold",
+      "title": "IBM Plex Sans Bold (700)",
+      "authority": "IBM Corp.",
+      "url": "https://registry.npmjs.org/@ibm/plex/-/plex-5.1.3.tgz",
+      "sourcePath": "IBM-Plex-Sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf",
+      "localPath": "IBMPlexSans-Bold.ttf",
+      "sha256": "1911eaa6729443939d131725b231eb59b0926892e78491e55044abbaee1d3c28",
+      "vendored": true,
+      "retrievedAt": "2026-08-26",
+      "license": "SIL Open Font License 1.1",
+      "redistribution": "OFL 1.1 grants embedding in a document and redistribution of the font files, provided this manifest's LICENSE.txt travels with them and the Reserved Font Name \"Plex\" is not used for a modified copy. The bytes here are unmodified.",
+      "usage": "The document title and the TotalComprobante row. Registered as family \"IBM Plex Sans\", weight 700."
+    },
+    {
+      "id": "ibm-plex-ofl-license",
+      "title": "SIL Open Font License 1.1 for IBM Plex",
+      "authority": "IBM Corp. / SIL International",
+      "url": "https://registry.npmjs.org/@ibm/plex/-/plex-5.1.3.tgz",
+      "sourcePath": "LICENSE.txt",
+      "localPath": "LICENSE.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "vendored": true,
+      "retrievedAt": "2026-08-26",
+      "license": "SIL Open Font License 1.1",
+      "redistribution": "The licence text itself, vendored because OFL 1.1 clause 2 requires it to accompany any redistribution of the font files above.",
+      "usage": "Not read at runtime. Present so the three TTFs beside it are lawfully redistributable from this repository."
+    }
+  ],
+  "notes": [
+    "The bytes came from the npm package @ibm/plex@5.1.3 rather than a bare URL, because that package is IBM's own publication and carries LICENSE.txt in the same tarball as the fonts -- provenance and permission arrive together. It is deliberately NOT a dependency of this service: it is ~100 MB of every Plex family, and only these three faces are ever loaded. Re-verify with `npm pack @ibm/plex@5.1.3` and compare the sourcePath bytes against the hashes above.",
+    "Version 5.1.3 is pinned because @ibm/plex dropped the `complete/ttf` directory in v6; v6 and the @fontsource mirrors publish only WOFF/WOFF2, which fontkit (the font engine inside @react-pdf/renderer) does not read from disk. A newer release is not an upgrade here -- it is a format the renderer cannot open.",
+    "Verify with: bun scripts/verify-fiscal-artifacts.ts resources/fonts/manifest.json -- this manifest deliberately matches resources/hacienda/v4.4/manifest.json field for field so that script covers it with no changes."
+  ]
+}

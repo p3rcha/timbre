@@ -1,0 +1,178 @@
+# Load and chaos topology. Use it as an OVERLAY, never alone:
+#
+#   docker compose -f compose.yaml -f compose.load.yaml up -d
+#   docker compose -f compose.yaml -f compose.load.yaml run --rm loadgen
+#
+# ## Why an overlay and not a profile
+#
+# A profile lives inside `compose.yaml`, which means one mistyped `--profile`
+# away from a stack that believes it is talking to Hacienda while talking to a
+# stub. Keeping the stub in a separate file makes the substitution explicit at
+# the command line: you cannot get a stubbed stack without naming this file.
+#
+# ## What it substitutes
+#
+# Only the three Hacienda addresses -- IdP, reception, taxpayer registry. The
+# api, worker, Postgres and Redis are the same images running the same code as
+# the default topology, because a load run that changes the thing under test
+# measures something other than the thing under test.
+#
+# The PRODUCTION endpoints are left pointing at the real Hacienda on purpose. The
+# sandbox gate hardcodes its environment at the project row, so nothing here can
+# file a document anywhere; leaving production untouched means this file cannot
+# even be misread as making production safe to load-test.
+
+name: timbre
+
+x-load-service: &load-service
+  build:
+    context: ./services/core
+    dockerfile: Dockerfile.dev
+  working_dir: /app
+  volumes:
+    - ./services/core/src:/app/src
+    - ./services/core/test:/app/test
+    - ./services/core/scripts:/app/scripts:ro
+    - ./services/core/resources:/app/resources:ro
+    - ./services/core/drizzle:/app/drizzle
+    - ./services/core/drizzle.config.ts:/app/drizzle.config.ts:ro
+    - ./services/core/package.json:/app/package.json:ro
+    - ./services/core/tsconfig.json:/app/tsconfig.json:ro
+    - ${TIMBRE_ARTIFACT_ARCHIVE_HOST_DIR:-timbre_artifact_archive}:/app/artifacts
+    # Reports land on the HOST, not in the artifact volume. An overnight run's
+    # only reader is somebody the next morning, and making them `docker exec`
+    # into a container to find out how it went is a good way to have the report
+    # go unread. (The artifact volume is root-owned and the containers run as
+    # `bun`, so it could not write there anyway.)
+    - ./load-runs:/app/load-runs
+  networks:
+    - core
+
+# Every Hacienda address the stack dials, pointed at the stub. Anything not
+# listed here keeps its real value.
+x-stubbed-hacienda: &stubbed-hacienda
+  HACIENDA_AUTH_SANDBOX_TOKEN_URL: "http://hacienda-stub:4000/auth/realms/rut-stag/protocol/openid-connect/token"
+  HACIENDA_RECEPTION_SANDBOX_BASE_URL: "http://hacienda-stub:4000/recepcion/v1/recepcion/"
+  HACIENDA_REGISTRY_BASE_URL: "http://hacienda-stub:4000/fe/ae"
+  HACIENDA_EXONERATION_BASE_URL: "http://hacienda-stub:4000/fe/ex"
+  HACIENDA_CABYS_BASE_URL: "http://hacienda-stub:4000/fe/cabys"
+  # The drift detector is reporting-only and off the issuance path; leaving it
+  # running during a load test would add unrelated load and unrelated log noise.
+  CABYS_DRIFT_ENABLED: "false"
+
+services:
+  hacienda-stub:
+    <<: *load-service
+    # `--watch`, like api and worker. Without it the stub kept serving the code
+    # it was started with while `scripts/` changed underneath it, and a route
+    # added mid-session 404'd -- which a driver then parsed as an empty result.
+    command: ["bun", "--watch", "scripts/hacienda-stub.ts"]
+    environment:
+      STUB_PORT: "4000"
+      # Printed in every report. Change it to get a different fault draw;
+      # keep it to replay a run exactly.
+      STUB_SEED: "${STUB_SEED:-1}"
+      STUB_LATENCY_MS: "${STUB_LATENCY_MS:-0}"
+      STUB_SUBMIT_THROTTLE_RATE: "${STUB_SUBMIT_THROTTLE_RATE:-0}"
+      STUB_SUBMIT_LOST_RATE: "${STUB_SUBMIT_LOST_RATE:-0}"
+      STUB_SUBMIT_ERROR_RATE: "${STUB_SUBMIT_ERROR_RATE:-0}"
+      STUB_RETRY_AFTER_SECONDS: "${STUB_RETRY_AFTER_SECONDS:-}"
+      STUB_QUERY_ERROR_RATE: "${STUB_QUERY_ERROR_RATE:-0}"
+      STUB_REGISTRY_UNKNOWN_RATE: "${STUB_REGISTRY_UNKNOWN_RATE:-0}"
+      STUB_REGISTRY_ERROR_RATE: "${STUB_REGISTRY_ERROR_RATE:-0}"
+      # Hacienda does not answer terminally on the first read; a run where it
+      # did would never exercise the polling window at all.
+      STUB_PROCESSING_QUERIES: "${STUB_PROCESSING_QUERIES:-1}"
+      STUB_REJECT_RATE: "${STUB_REJECT_RATE:-0}"
+    ports:
+      - "127.0.0.1:${STUB_HOST_PORT:-4000}:4000"
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const r = await fetch('http://127.0.0.1:4000/health'); if (!r.ok) process.exit(1)"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    environment:
+      <<: *stubbed-hacienda
+    depends_on:
+      hacienda-stub:
+        condition: service_healthy
+
+  worker:
+    environment:
+      <<: *stubbed-hacienda
+    depends_on:
+      hacienda-stub:
+        condition: service_healthy
+
+  # The driver. `run --rm loadgen` rather than a long-lived service: a load run
+  # is a job with an exit code, and an exit code is what an overnight run needs
+  # to leave behind.
+  loadgen:
+    <<: *load-service
+    # A JOB, not a service. Without a profile `up -d` starts it alongside the
+    # stack -- which happened, and a stray default-configuration load run
+    # competed with a deliberate one for the CAByS catalog. `docker compose run`
+    # starts a profiled service regardless, so nothing about the documented
+    # invocation changes.
+    profiles: ["jobs"]
+    command: ["bun", "scripts/load-test.ts"]
+    environment:
+      TIMBRE_API_BASE_URL: "http://api:3000"
+      TIMBRE_API_KEY: "${LOCAL_DEVELOPMENT_API_KEY:-timbre-local-development-key}"
+      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-timbre}:${POSTGRES_PASSWORD:-timbre-local-development-password}@postgres:5432/${POSTGRES_DB:-timbre}}"
+      REDIS_URL: "redis://redis:6379"
+      TIMBRE_MASTER_KEY: "${TIMBRE_MASTER_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}"
+      HACIENDA_STUB_BASE_URL: "http://hacienda-stub:4000"
+      LOAD_REPORT_DIR: "${LOAD_REPORT_DIR:-/app/load-runs}"
+      LOAD_CONCURRENCY: "${LOAD_CONCURRENCY:-16}"
+      LOAD_TOTAL: "${LOAD_TOTAL:-500}"
+      LOAD_WARMUP: "${LOAD_WARMUP:-20}"
+      LOAD_DOCUMENT_TYPES: "${LOAD_DOCUMENT_TYPES:-FE}"
+      LOAD_REFUSAL_RATIO: "${LOAD_REFUSAL_RATIO:-0.1}"
+      LOAD_DRAIN_TIMEOUT_MS: "${LOAD_DRAIN_TIMEOUT_MS:-600000}"
+      LOAD_DISTINCT_RECEIVERS: "${LOAD_DISTINCT_RECEIVERS:-25}"
+      LOAD_MAX_PERMANENT_ERRORS: "${LOAD_MAX_PERMANENT_ERRORS:-0}"
+    depends_on:
+      api:
+        condition: service_healthy
+      hacienda-stub:
+        condition: service_healthy
+    restart: "no"
+
+  # The failure driver. The worker's retry backoff is deliberately left at its
+  # default: shortening it would change the thing under test. Scenarios that go
+  # through a retry simply wait, which is what CHAOS_SETTLE_TIMEOUT_MS is for.
+  chaos:
+    <<: *load-service
+    # A job, like loadgen above. See the note there.
+    profiles: ["jobs"]
+    command: ["bun", "scripts/chaos-test.ts"]
+    environment:
+      TIMBRE_API_BASE_URL: "http://api:3000"
+      TIMBRE_API_KEY: "${LOCAL_DEVELOPMENT_API_KEY:-timbre-local-development-key}"
+      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-timbre}:${POSTGRES_PASSWORD:-timbre-local-development-password}@postgres:5432/${POSTGRES_DB:-timbre}}"
+      REDIS_URL: "redis://redis:6379"
+      TIMBRE_MASTER_KEY: "${TIMBRE_MASTER_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}"
+      HACIENDA_STUB_BASE_URL: "http://hacienda-stub:4000"
+      CHAOS_REPORT_DIR: "${CHAOS_REPORT_DIR:-/app/load-runs}"
+      CHAOS_DOCUMENTS: "${CHAOS_DOCUMENTS:-12}"
+      CHAOS_CONCURRENCY: "${CHAOS_CONCURRENCY:-4}"
+      CHAOS_SETTLE_TIMEOUT_MS: "${CHAOS_SETTLE_TIMEOUT_MS:-300000}"
+      CHAOS_ONLY: "${CHAOS_ONLY:-}"
+    depends_on:
+      api:
+        condition: service_healthy
+      hacienda-stub:
+        condition: service_healthy
+    restart: "no"
+
+networks:
+  core:
+    driver: bridge

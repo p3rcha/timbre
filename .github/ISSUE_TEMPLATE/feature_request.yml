@@ -1,0 +1,32 @@
+name: Proponer una mejora
+description: Una capacidad nueva o un cambio de comportamiento
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema querés resolver
+      description: Contá la situación, no la solución. ¿Qué no podés hacer hoy?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qué propondrías
+    validations:
+      required: true
+  - type: textarea
+    id: fiscal
+    attributes:
+      label: Respaldo fiscal (si aplica)
+      description: Resolución, versión del esquema o campo de Hacienda que lo sustenta.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas que consideraste
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribución
+      options:
+        - label: Estoy dispuesto/a a enviar el PR

@@ -1,0 +1,10 @@
+# Every change is reviewed by a maintainer. The narrower rules below add
+# nothing today; they name, in one place, the paths that sign or submit fiscal
+# documents, so they can be handed to a smaller group later.
+*                              @p3rcha
+/services/core/src/fiscal/     @p3rcha
+/services/core/src/hacienda/   @p3rcha
+/services/core/src/lib/        @p3rcha
+/services/core/resources/      @p3rcha
+/services/core/drizzle/        @p3rcha
+/.github/                      @p3rcha

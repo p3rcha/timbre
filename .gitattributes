@@ -1,0 +1,23 @@
+# The golden FE v4.4 XML fixture must stay LF-only so the generator's
+# byte-for-byte golden test is stable on every platform (the generator always
+# emits "\n"). Without this, core.autocrlf could rewrite it to CRLF on checkout.
+services/core/test/fixtures/fiscal/fe-complete.xml text eol=lf
+
+# Vendored Hacienda schemas are verified byte-for-byte by SHA-256
+# (bun run fiscal:verify-artifacts). Treat them as binary so EOL normalization
+# can never rewrite them and break that check.
+services/core/resources/hacienda/** -text
+
+# Same discipline, same script, for the vendored IBM Plex fonts and their
+# OFL 1.1 licence text (resources/fonts/manifest.json). This one was missed
+# when the fonts were vendored: LICENSE.txt's upstream CRLF line endings got
+# silently rewritten to LF on checkout, which changed its bytes -- and
+# therefore its SHA-256 -- without anyone touching the file, and nothing
+# caught it until CI actually ran fiscal:verify-artifacts for the first time.
+services/core/resources/fonts/** -text
+
+# The CAByS snapshot fixture is deliberately missing a trailing newline (see
+# services/core/src/cabys/snapshot.test.ts). Pin LF so core.autocrlf cannot
+# rewrite it to CRLF on checkout, the same class of problem as the FE v4.4
+# fixture above.
+services/core/test/fixtures/cabys/snapshot-2026-01-01.jsonl text eol=lf

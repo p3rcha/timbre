@@ -1,0 +1,14 @@
+node_modules
+dist
+test
+*.test.ts
+.env
+.env.*
+*.log
+.DS_Store
+secrets
+Dockerfile*
+.dockerignore
+.git
+.gitignore
+README.md

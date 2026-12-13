@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/services/core"
+    schedule:
+      interval: "weekly"
+    # Dependabot's default titles ("Bump x from a to b") would fail the
+    # Conventional Commits check in commits.yml.
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      # One PR for routine patch/minor bumps rather than one per package;
+      # a major bump still gets its own PR since it can need code changes —
+      # and this service signs fiscal documents, so a dependency bump that
+      # changes behavior deserves its own review, not a bundled one.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci(deps)"

@@ -1,0 +1,243 @@
+{
+  "clave": "50601072226031012345601000010100000000011234567890",
+  "proveedorSistemas": "3101123456",
+  "codigoActividadEmisor": "620100",
+  "codigoActividadReceptor": "691000",
+  "numeroConsecutivo": "00100001010000000001",
+  "fechaEmision": "2026-07-22T14:30:00-06:00",
+  "emisor": {
+    "nombre": "Timbre Soluciones Fiscales SA",
+    "identificacion": { "tipo": "02", "numero": "3101123456" },
+    "registrofiscal8707": "8707-000123",
+    "nombreComercial": "Timbre",
+    "ubicacion": {
+      "provincia": "1",
+      "canton": "01",
+      "distrito": "01",
+      "barrio": "Carmen",
+      "otrasSenas": "Avenida central, edificio 10, piso 3"
+    },
+    "telefono": { "codigoPais": "506", "numTelefono": "22001100" },
+    "correoElectronico": ["facturas@timbrecr.com", "soporte@timbrecr.com"]
+  },
+  "receptor": {
+    "nombre": "Comercializadora El Sol SA",
+    "identificacion": { "tipo": "02", "numero": "3101987654" },
+    "nombreComercial": "El Sol",
+    "ubicacion": {
+      "provincia": "1",
+      "canton": "02",
+      "distrito": "03",
+      "otrasSenas": "Del parque central 200 metros sur"
+    },
+    "telefono": { "codigoPais": "506", "numTelefono": "911" },
+    "correoElectronico": "pagos@elsol.cr"
+  },
+  "condicionVenta": "02",
+  "plazoCredito": 30,
+  "detalleServicio": {
+    "lineaDetalle": [
+      {
+        "numeroLinea": 1,
+        "codigoCABYS": "8399000000000",
+        "esServicio": false,
+        "codigoComercial": [{ "tipo": "01", "codigo": "SKU-CONSULT-001" }],
+        "cantidad": "2.000",
+        "unidadMedida": "Unid",
+        "tipoTransaccion": "01",
+        "unidadMedidaComercial": "servicio",
+        "detalle": "Servicio de consultoria profesional en materia fiscal",
+        "precioUnitario": "50000.00000",
+        "montoTotal": "100000.00000",
+        "descuento": [
+          {
+            "montoDescuento": "5000.00000",
+            "codigoDescuento": "01",
+            "naturalezaDescuento": "Descuento por volumen"
+          }
+        ],
+        "subTotal": "95000.00000",
+        "baseImponible": "95000.00000",
+        "impuesto": [
+          {
+            "codigo": "01",
+            "codigoTarifaIVA": "08",
+            "tarifa": "13.00",
+            "monto": "12350.00000"
+          }
+        ],
+        "impuestoAsumidoEmisorFabrica": "0.00000",
+        "impuestoNeto": "12350.00000",
+        "montoTotalLinea": "107350.00000"
+      },
+      {
+        "numeroLinea": 2,
+        "codigoCABYS": "8399000000001",
+        "esServicio": false,
+        "cantidad": "1.000",
+        "unidadMedida": "Unid",
+        "detalle": "Combo de productos surtidos (paquete)",
+        "detalleSurtido": {
+          "lineaDetalleSurtido": [
+            {
+              "codigoCABYSSurtido": "2310100000000",
+              "codigoComercialSurtido": [
+                { "tipoSurtido": "01", "codigoSurtido": "COMP-A" }
+              ],
+              "cantidadSurtido": "1.000",
+              "unidadMedidaSurtido": "Unid",
+              "unidadMedidaComercialSurtido": "unidad",
+              "detalleSurtido": "Producto A incluido en el combo",
+              "precioUnitarioSurtido": "10000.00000",
+              "montoTotalSurtido": "10000.00000",
+              "descuentoSurtido": [
+                {
+                  "montoDescuentoSurtido": "1000.00000",
+                  "codigoDescuentoSurtido": "01"
+                }
+              ],
+              "subTotalSurtido": "9000.00000",
+              "baseImponibleSurtido": "9000.00000",
+              "impuestoSurtido": [
+                {
+                  "codigoImpuestoSurtido": "01",
+                  "codigoTarifaIVASurtido": "08",
+                  "tarifaSurtido": "13.00",
+                  "montoImpuestoSurtido": "1170.00000"
+                }
+              ]
+            },
+            {
+              "codigoCABYSSurtido": "2310100000001",
+              "cantidadSurtido": "2.000",
+              "unidadMedidaSurtido": "L",
+              "detalleSurtido": "Producto B del combo con impuesto especifico de bebidas",
+              "precioUnitarioSurtido": "5000.00000",
+              "montoTotalSurtido": "10000.00000",
+              "subTotalSurtido": "10000.00000",
+              "baseImponibleSurtido": "10000.00000",
+              "impuestoSurtido": [
+                {
+                  "codigoImpuestoSurtido": "04",
+                  "tarifaSurtido": "10.00",
+                  "datosImpuestoEspecificoSurtido": {
+                    "cantidadUnidadMedidaSurtido": "2.00",
+                    "porcentajeSurtido": "10.00",
+                    "proporcionSurtido": "0.20000",
+                    "impuestoUnidadSurtido": "250.00000"
+                  },
+                  "montoImpuestoSurtido": "500.00000"
+                }
+              ]
+            }
+          ]
+        },
+        "precioUnitario": "20000.00000",
+        "montoTotal": "20000.00000",
+        "subTotal": "19000.00000",
+        "baseImponible": "19000.00000",
+        "impuesto": [{ "codigo": "01", "monto": "1670.00000" }],
+        "impuestoAsumidoEmisorFabrica": "0.00000",
+        "impuestoNeto": "1670.00000",
+        "montoTotalLinea": "20670.00000"
+      },
+      {
+        "numeroLinea": 3,
+        "codigoCABYS": "4911000000000",
+        "esServicio": false,
+        "codigoComercial": [{ "tipo": "04", "codigo": "INTERNAL-VEH-77" }],
+        "cantidad": "1.000",
+        "unidadMedida": "Unid",
+        "detalle": "Vehiculo automotor nuevo para flota comercial",
+        "numeroVINoSerie": ["1HGCM82633A004352"],
+        "precioUnitario": "8000000.00000",
+        "montoTotal": "8000000.00000",
+        "subTotal": "8000000.00000",
+        "baseImponible": "8000000.00000",
+        "impuesto": [
+          {
+            "codigo": "01",
+            "codigoTarifaIVA": "08",
+            "tarifa": "13.00",
+            "monto": "1040000.00000",
+            "exoneracion": {
+              "tipoDocumentoEX1": "03",
+              "numeroDocumento": "EX-2026-000123",
+              "articulo": 12,
+              "inciso": 3,
+              "nombreInstitucion": "03",
+              "fechaEmisionEX": "2026-01-15T00:00:00-06:00",
+              "tarifaExonerada": "13.00",
+              "montoExoneracion": "1040000.00000"
+            }
+          }
+        ],
+        "impuestoAsumidoEmisorFabrica": "0.00000",
+        "impuestoNeto": "0.00000",
+        "montoTotalLinea": "8000000.00000"
+      }
+    ]
+  },
+  "otrosCargos": [
+    {
+      "tipoDocumentoOC": "01",
+      "detalle": "Cargo por servicio de transporte y logistica",
+      "porcentajeOC": "2.00000",
+      "montoCargo": "5000.00000"
+    },
+    {
+      "tipoDocumentoOC": "99",
+      "tipoDocumentoOTROS": "Cargo administrativo especial regulado",
+      "identificacionTercero": { "tipo": "02", "numero": "3101999999" },
+      "nombreTercero": "Tercero Servicios Compartidos SA",
+      "detalle": "Cargo cobrado a favor de un tercero",
+      "montoCargo": "3000.00000"
+    }
+  ],
+  "resumenFactura": {
+    "codigoTipoMoneda": { "codigoMoneda": "CRC", "tipoCambio": "1.00000" },
+    "totalServGravados": "95000.00000",
+    "totalMercanciasGravadas": "8019000.00000",
+    "totalGravado": "8114000.00000",
+    "totalVenta": "8125000.00000",
+    "totalDescuentos": "6000.00000",
+    "totalVentaNeta": "8119000.00000",
+    "totalDesgloseImpuesto": [
+      {
+        "codigo": "01",
+        "codigoTarifaIVA": "08",
+        "totalMontoImpuesto": "13520.00000"
+      },
+      { "codigo": "04", "totalMontoImpuesto": "500.00000" }
+    ],
+    "totalImpuesto": "14020.00000",
+    "totalIVADevuelto": "0.00000",
+    "totalOtrosCargos": "8000.00000",
+    "medioPago": [
+      { "tipoMedioPago": "01", "totalMedioPago": "4000000.00000" },
+      { "tipoMedioPago": "02", "totalMedioPago": "4141020.00000" }
+    ],
+    "totalComprobante": "8141020.00000"
+  },
+  "informacionReferencia": [
+    {
+      "tipoDocIR": "01",
+      "numero": "50601062226031012345601000010100000000011234567890",
+      "fechaEmisionIR": "2026-06-01T10:00:00-06:00",
+      "codigo": "01",
+      "razon": "Anula factura electronica anterior"
+    },
+    {
+      "tipoDocIR": "20",
+      "numero": "00100001010000000009",
+      "fechaEmisionIR": "2026-06-15T10:00:00-06:00",
+      "codigo": "04",
+      "razon": "Referencia a recibo electronico de pago"
+    }
+  ],
+  "otros": {
+    "otroTexto": [
+      { "valor": "Documento generado por la plataforma Timbre", "codigo": "1" }
+    ]
+  }
+}

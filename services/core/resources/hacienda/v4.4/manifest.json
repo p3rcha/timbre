@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "fiscalVersion": "4.4",
+  "retrievedAt": "2026-07-19",
+  "artifacts": [
+    {
+      "id": "technical-annexes-2026-04-22",
+      "title": "Anexos y Estructuras v4.4 \u2014 Bit\u00e1cora de Ajustes al 22/04/2026",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/ANEXOS_Y_ESTRUCTURAS_V4.4.pdf",
+      "sha256": "6e093226b29b38c5c8de825f70c1b1cb8ed81e2f4a6eb0b3ff52708fc1eb2769",
+      "vendored": false,
+      "retrievedAt": "2026-08-22",
+      "redistribution": "Not vendored because redistribution terms were not located.",
+      "usage": "Re-verified 2026-08-22: a fresh download matched this hash exactly. Nota 8.1 is the authoritative CodigoTarifaIVA table (01..11); nota 9 + footnote 35 establish that reference reason code 17 ('Pago a comprobante electronico') is exclusive to Recibo Electronico de Pago, which resolves the former FE-XSD discrepancy."
+    },
+    {
+      "id": "signature-policy-resolution",
+      "title": "Resoluci\u00f3n General sobre disposiciones t\u00e9cnicas comprobantes electr\u00f3nicos para efectos tributarios",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://cdn.comprobanteselectronicos.go.cr/xml-schemas/Resoluci%C3%B3n_General_sobre_disposiciones_t%C3%A9cnicas_comprobantes_electr%C3%B3nicos_para_efectos_tributarios.pdf",
+      "sha256": "0d6c629f5c5639e23c3ae5905dace1e158cb5806822c003de787a6ec3321d21f",
+      "retrievedAt": "2026-07-25",
+      "vendored": false,
+      "redistribution": "Not vendored because redistribution terms were not located.",
+      "usage": "XAdES-EPES SignaturePolicyIdentifier. The URL is the SigPolicyId Identifier and the SHA-256 above (base64: DWxin1xWOeI8OuWQXazh4VjLWAaCLAA954em7DMh0h8=) is the SigPolicyHash DigestValue. Pinned in src/fiscal/signature/signature-provider.ts and asserted by xades-provider.test.ts."
+    },
+    {
+      "id": "recepcion-api-v1",
+      "title": "Comprobantes Electr\u00f3nicos API v1",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/ComprobantesElectronicosAPI.html",
+      "sha256": "695733fef36ecc307053bf6c985c03dc4a9bcd74259ef0e4c3a858fc80c22ce1",
+      "vendored": false,
+      "retrievedAt": "2026-08-22",
+      "redistribution": "Not vendored because redistribution terms were not located.",
+      "usage": "Review event 2026-08-22: the live page's bytes changed since the 2026-07-19 retrieval (previous sha256 b1c1f37b19fca80c9093f239742423eeff128cec8b320500aa75f4b7fd09858b), but its text content is identical to the pre-existing local convenience copy (docs/hacienda/comprobate-electronico-api.html); the change is page metadata, not contract."
+    },
+    {
+      "id": "idp-guide",
+      "title": "Gu\u00eda de uso para IdP \u2014 Comprobantes Electr\u00f3nicos",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/Guia_IdP.pdf",
+      "sha256": "e7a2db0f8c3f0255f74541f0c63dc8e1b199fecb2fa0325e18b0e11f55e1bedc",
+      "vendored": false,
+      "redistribution": "Not vendored because redistribution terms were not located."
+    },
+    {
+      "id": "operational-notice-2025-06-21",
+      "title": "Mantenimiento preventivo comprobantes electr\u00f3nicos \u2014 21 junio 2025",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/MANTENIMIENTO_PREVENTIVO_COMPROBANTESE_21JUNIO2025.pdf",
+      "sha256": "96833fc79558b71abc7925382c0358b3201eb8c971bab864861094fa7bd7cd97",
+      "vendored": false,
+      "redistribution": "Not vendored because redistribution terms were not located."
+    },
+    {
+      "id": "factura-electronica-xsd",
+      "title": "FacturaElectronica v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/FacturaElectronica_V4.4.xsd",
+      "localPath": "FacturaElectronica_V4.4.xsd",
+      "sha256": "926ba81325bc21102755bd8e4e570a63caaca086e680a877c3a6d15d6ee8a62f",
+      "vendored": true
+    },
+    {
+      "id": "factura-electronica-compra-xsd",
+      "title": "FacturaElectronicaCompra v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/FacturaElectronicaCompra_V4.4.xsd",
+      "localPath": "FacturaElectronicaCompra_V4.4.xsd",
+      "sha256": "57e4cedb12d5045884670ff2e4795d2027e69b96d45752f60cd1a1930e2768a3",
+      "vendored": true
+    },
+    {
+      "id": "factura-electronica-exportacion-xsd",
+      "title": "FacturaElectronicaExportacion v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/FacturaElectronicaExportacion_V4.4.xsd",
+      "localPath": "FacturaElectronicaExportacion_V4.4.xsd",
+      "sha256": "e571d8296bb74e86cb9ef7889601844c61ac50bedca90aa8d52badf15198242e",
+      "vendored": true
+    },
+    {
+      "id": "mensaje-hacienda-xsd",
+      "title": "MensajeHacienda v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/MensajeHacienda_V4.4.xsd",
+      "localPath": "MensajeHacienda_V4.4.xsd",
+      "sha256": "b2606156042b7aa7b7f7f61945f0ff1323661b43b5a1489ad5eafad1c52fd25e",
+      "vendored": true
+    },
+    {
+      "id": "mensaje-receptor-xsd",
+      "title": "MensajeReceptor v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/MensajeReceptor_V4.4.xsd",
+      "localPath": "MensajeReceptor_V4.4.xsd",
+      "sha256": "b883e3a9321eadf2ccc1a9dc853d9e3bd483918dcd6e2152d902ddf2f244365f",
+      "vendored": true
+    },
+    {
+      "id": "nota-credito-electronica-xsd",
+      "title": "NotaCreditoElectronica v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/NotaCreditoElectronica_V4.4.xsd",
+      "localPath": "NotaCreditoElectronica_V4.4.xsd",
+      "sha256": "b7ed3347c5599e78e5683d9ae83842695ab9497e173df9cd3be8d77c0851f556",
+      "vendored": true
+    },
+    {
+      "id": "nota-debito-electronica-xsd",
+      "title": "NotaDebitoElectronica v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/NotaDebitoElectronica_V4.4.xsd",
+      "localPath": "NotaDebitoElectronica_V4.4.xsd",
+      "sha256": "3709389ccc434fb1ef4571079b1a628654fa04f07c1f3f1044b2416ba12eb7ff",
+      "vendored": true
+    },
+    {
+      "id": "tiquete-electronico-xsd",
+      "title": "TiqueteElectronico v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/TiqueteElectronico_V4.4.xsd",
+      "localPath": "TiqueteElectronico_V4.4.xsd",
+      "sha256": "d7783baf818f316596d0b58b17481be689595982a248d98102d707f72967ae6e",
+      "vendored": true
+    },
+    {
+      "id": "recibo-electronico-pago-xsd",
+      "title": "ReciboElectronicoPago v4.4 XSD",
+      "authority": "Ministerio de Hacienda de Costa Rica",
+      "url": "https://www.hacienda.go.cr/docs/ReciboElectronicoPago_V4.4.xsd",
+      "localPath": "ReciboElectronicoPago_V4.4.xsd",
+      "sha256": "86e3aa5f0615b757a3b2e9c300973d573ac321f76adba7b4b05e59d854da82b7",
+      "vendored": true
+    }
+  ]
+}

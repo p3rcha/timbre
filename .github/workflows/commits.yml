@@ -1,0 +1,72 @@
+name: Commit conventions
+
+# Two cheap checks that keep the history readable and the provenance of every
+# change on record. Neither builds the engine, so this workflow always runs --
+# unlike ci.yml, it must not be skipped for documentation-only changes, because
+# a docs PR needs a conventional title and a sign-off just as much as a code one.
+#
+# CONTRIBUTING.md is the human-readable version of these rules; keep the two in
+# step.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pull-request-title:
+    name: Conventional Commits title
+    runs-on: ubuntu-latest
+    steps:
+      # Pull requests are squash-merged, so the PR title is the commit message
+      # on main. The title is attacker-controlled text: it reaches the script
+      # through an environment variable and is never interpolated into the
+      # command line.
+      - name: Check the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|test|docs|build|ci|chore|ops|revert)(\([a-z0-9-]+\))?!?: .+'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::The PR title must follow Conventional Commits: type(scope): summary"
+            echo "Allowed types: feat, fix, perf, refactor, test, docs, build, ci, chore, ops, revert"
+            echo "Got: $PR_TITLE"
+            exit 1
+          fi
+          if (( ${#PR_TITLE} > 100 )); then
+            echo "::error::The PR title is ${#PR_TITLE} characters; keep it to 100 or fewer."
+            exit 1
+          fi
+
+  developer-certificate-of-origin:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # Check the commits the contributor wrote, not the synthetic merge.
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      # Every commit the PR adds must carry a Signed-off-by trailer (git commit
+      # -s). Merge commits and bot-authored commits (Dependabot) are exempt.
+      - name: Check sign-offs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            author=$(git log -1 --format='%an' "$commit")
+            if [[ "$author" == *"[bot]" ]]; then continue; fi
+            if ! git log -1 --format='%B' "$commit" | grep -qiE '^Signed-off-by: .+ <.+>$'; then
+              echo "::error::Commit $(git log -1 --format='%h %s' "$commit") has no Signed-off-by line."
+              missing=1
+            fi
+          done
+          if (( missing )); then
+            echo "Add the sign-off with: git commit --amend -s   (or: git rebase --signoff main)"
+            exit 1
+          fi

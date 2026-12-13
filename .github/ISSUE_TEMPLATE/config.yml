@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidad de seguridad
+    url: https://github.com/p3rcha/timbre/security/advisories/new
+    about: No abras un issue público. Usá el reporte privado de GitHub (ver SECURITY.md).

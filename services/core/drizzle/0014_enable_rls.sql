@@ -1,0 +1,22 @@
+ALTER TABLE "accounts" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "api_keys" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "branches" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "cabys_catalog_versions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "cabys_codes" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "cabys_drift_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "documents" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "electronic_invoice_artifacts" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "electronic_invoice_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "electronic_invoice_lines" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "electronic_invoices" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "issuer_activities" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "issuer_branding" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "issuer_environment_credentials" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "issuer_profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "projects" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "representation_renders" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "sequences" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "terminals" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "webhook_deliveries" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "webhook_endpoint_secrets" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "webhook_endpoints" ENABLE ROW LEVEL SECURITY;

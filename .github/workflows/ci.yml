@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only by default; a job that needs more declares it itself.
+permissions:
+  contents: read
+
+# A push while a previous run for the same branch is still going supersedes
+# it rather than queuing behind it — nobody needs the stale run to finish.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # This repo has one package today (services/core), but the gate is still
+  # worth having: a root-only change (README.md, docs/**, .gitattributes...)
+  # has no way to break the engine, so it has no business spinning up
+  # Postgres+Redis and running the full suite. Positive allowlist, not a
+  # doc-file denylist -- a new top-level directory defaults to "run CI" until
+  # someone deliberately adds it here, which is the safe direction to fail in.
+  changes:
+    runs-on: ubuntu-latest
+    # dorny/paths-filter falls back to the GitHub API to list a pull
+    # request's changed files when it can't resolve the diff from local git
+    # history, and that API call needs pull-requests: read -- the repo's
+    # default token permission is read-only overall but does not itself
+    # cover this resource, so every `pull_request`-triggered run failed here
+    # with "Resource not accessible by integration" and skipped the actual
+    # test suite entirely, silently. Every `push`-triggered run on `main`
+    # was unaffected, which is why this went unnoticed until the first PR.
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      core: ${{ steps.filter.outputs.core }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            core:
+              - 'services/core/**'
+              - 'compose*.yaml'
+              - '.github/workflows/ci.yml'
+
+  ci:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/core
+
+    # Real Postgres and real Redis, matching compose.yaml. The database
+    # integration suites are gated behind RUN_DATABASE_INTEGRATION_TESTS
+    # (see src/testing) and truncate the tables they use, so a fresh
+    # container per run is exactly what they expect.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: timbre
+          POSTGRES_PASSWORD: timbre-ci-password
+          POSTGRES_DB: timbre
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U timbre -d timbre"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Fixed, non-production placeholders that only ever talk to the service
+    # containers above — see .env.example at the repo root. TIMBRE_MASTER_KEY
+    # is the harness's own dummy value (32 zero bytes, base64).
+    env:
+      DATABASE_URL: postgres://timbre:timbre-ci-password@127.0.0.1:5432/timbre
+      REDIS_URL: redis://127.0.0.1:6379
+      TIMBRE_MASTER_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      RUN_DATABASE_INTEGRATION_TESTS: "true"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # xmllint (libxml2-utils) backs the FE v4.4 XSD validator — see
+      # src/fiscal/v4.4/xml-validator.ts and Dockerfile.dev's matching
+      # `apk add libxml2-utils`. Without it every XSD-validation test throws
+      # XmllintUnavailableError instead of actually validating anything.
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.10"
+
+      - run: bun install --frozen-lockfile
+
+      - name: Apply migrations
+        run: bun run db:migrate
+
+      - run: bun run typecheck
+      - run: bun test

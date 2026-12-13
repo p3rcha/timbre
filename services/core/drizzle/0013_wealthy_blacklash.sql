@@ -1,0 +1,1 @@
+ALTER TABLE "accounts" ADD COLUMN "monthly_document_limit" integer;

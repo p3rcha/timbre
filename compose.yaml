@@ -1,0 +1,274 @@
+name: timbre
+
+x-core-service: &core-service
+  build:
+    context: ./services/core
+    dockerfile: Dockerfile.dev
+  working_dir: /app
+  volumes:
+    - ./services/core/src:/app/src
+    - ./services/core/test:/app/test
+    - ./services/core/scripts:/app/scripts:ro
+    - ./services/core/resources:/app/resources:ro
+    - ./services/core/drizzle:/app/drizzle
+    - ./services/core/drizzle.config.ts:/app/drizzle.config.ts:ro
+    - ./services/core/package.json:/app/package.json:ro
+    - ./services/core/tsconfig.json:/app/tsconfig.json:ro
+    # Hacienda sandbox acceptance credentials, read-only and OPTIONAL.
+    # Point TIMBRE_SANDBOX_SECRETS_DIR at a directory holding certificate.p12,
+    # certificate.pin, username and password; the acceptance gate skips cleanly
+    # when they are absent. Nothing here belongs in git -- `secrets/` is ignored.
+    - ${TIMBRE_SANDBOX_SECRETS_DIR:-./secrets}:/run/secrets/hacienda:ro
+    # Cold storage for archived fiscal artifacts (`bun run artifacts:archive`).
+    - ${TIMBRE_ARTIFACT_ARCHIVE_HOST_DIR:-timbre_artifact_archive}:/app/artifacts
+  networks:
+    - core
+
+x-core-environment: &core-environment
+  PORT: "3000"
+  DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-timbre}:${POSTGRES_PASSWORD:-timbre-local-development-password}@postgres:5432/${POSTGRES_DB:-timbre}}"
+  REDIS_URL: "redis://redis:6379"
+  TIMBRE_MASTER_KEY: "${TIMBRE_MASTER_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}"
+  # Key rotation (services/core/src/lib/key-provider.ts). Unset by default: the
+  # deployment then seals exactly as it always has. Set the id AND the key
+  # together -- half a configuration is refused at startup rather than silently
+  # falling back to the old key. TIMBRE_MASTER_KEY is never removed; it is what
+  # opens everything sealed before rotation existed.
+  TIMBRE_KEY_CURRENT_ID: "${TIMBRE_KEY_CURRENT_ID:-}"
+  TIMBRE_KEY_CURRENT: "${TIMBRE_KEY_CURRENT:-}"
+  # Retired keys still needed to READ stored rows: [{"id":"...","key":"base64"}]
+  TIMBRE_KEY_PREVIOUS: "${TIMBRE_KEY_PREVIOUS:-}"
+  # Provisioning surface (services/core/src/routes/control.ts). Unset by
+  # default: the control plane is then NOT MOUNTED at all, which is right for a
+  # self-hosted deployment with one taxpayer and nothing to provision. Set it
+  # only where a control plane creates tenants; minimum 32 characters, since it
+  # can mint API keys for any account.
+  TIMBRE_CONTROL_PLANE_TOKEN: "${TIMBRE_CONTROL_PLANE_TOKEN:-}"
+  INVOICE_QUEUE_NAME: "${INVOICE_QUEUE_NAME:-timbre-invoices}"
+  WORKER_MAX_ATTEMPTS: "${WORKER_MAX_ATTEMPTS:-10}"
+  WORKER_BACKOFF_MS: "${WORKER_BACKOFF_MS:-1000}"
+  RATE_LIMIT_WINDOW_SECONDS: "${RATE_LIMIT_WINDOW_SECONDS:-60}"
+  API_DOCS_ENABLED: "${API_DOCS_ENABLED:-true}"
+  # Hacienda's PUBLIC taxpayer-registry lookup (no credentials needed). The
+  # contract was mapped against the live endpoint; config.ts defaults to it, so
+  # this only needs setting to point at a fake during local testing.
+  HACIENDA_REGISTRY_BASE_URL: "${HACIENDA_REGISTRY_BASE_URL:-https://api.hacienda.go.cr/fe/ae}"
+  HACIENDA_REGISTRY_TIMEOUT_MS: "${HACIENDA_REGISTRY_TIMEOUT_MS:-5000}"
+  HACIENDA_REGISTRY_POSITIVE_TTL_SECONDS: "${HACIENDA_REGISTRY_POSITIVE_TTL_SECONDS:-86400}"
+  HACIENDA_REGISTRY_NEGATIVE_TTL_SECONDS: "${HACIENDA_REGISTRY_NEGATIVE_TTL_SECONDS:-3600}"
+  RECEIVER_VALIDATION_POLICY: "${RECEIVER_VALIDATION_POLICY:-required}"
+  # Hacienda's PUBLIC CAByS catalog lookup (see services/core/src/hacienda/
+  # cabys-client.ts and config.ts's `HACIENDA_CABYS_*` fields). This is NOT on
+  # the issuance path -- the ingested snapshot is the sole authority for
+  # deriving tax; this client only backs the drift detector that watches for
+  # Hacienda's live catalog moving away from the snapshot. No credentials
+  # needed; only override to point at a fake during local testing.
+  HACIENDA_CABYS_BASE_URL: "${HACIENDA_CABYS_BASE_URL:-https://api.hacienda.go.cr/fe/cabys}"
+  HACIENDA_CABYS_TIMEOUT_MS: "${HACIENDA_CABYS_TIMEOUT_MS:-5000}"
+  # Hacienda's PUBLIC exoneration-authorization lookup (see services/core/src/
+  # hacienda/exoneration-client.ts and config.ts's `HACIENDA_EXONERATION_*`
+  # fields). Unlike the CAByS endpoint this one IS on the issuance path: a
+  # receiver's exoneration cannot be resolved without it, and a lookup failure
+  # refuses issuance rather than charging the full rate to a legally exempt
+  # buyer. No credentials needed; only override to point at a fake during local
+  # testing.
+  HACIENDA_EXONERATION_BASE_URL: "${HACIENDA_EXONERATION_BASE_URL:-https://api.hacienda.go.cr/fe/ex}"
+  HACIENDA_EXONERATION_TIMEOUT_MS: "${HACIENDA_EXONERATION_TIMEOUT_MS:-5000}"
+  # Hacienda's fixed, allowlisted Keycloak IdP endpoints/client ids (see
+  # services/core/src/hacienda/config.ts and config.ts's `HACIENDA_AUTH_*`
+  # fields). These defaults are the real, verified sandbox/production values --
+  # only override for local testing against a fake IdP.
+  HACIENDA_AUTH_SANDBOX_TOKEN_URL: "${HACIENDA_AUTH_SANDBOX_TOKEN_URL:-https://idp.comprobanteselectronicos.go.cr/auth/realms/rut-stag/protocol/openid-connect/token}"
+  HACIENDA_AUTH_PRODUCTION_TOKEN_URL: "${HACIENDA_AUTH_PRODUCTION_TOKEN_URL:-https://idp.comprobanteselectronicos.go.cr/auth/realms/rut/protocol/openid-connect/token}"
+  HACIENDA_AUTH_SANDBOX_CLIENT_ID: "${HACIENDA_AUTH_SANDBOX_CLIENT_ID:-api-stag}"
+  HACIENDA_AUTH_PRODUCTION_CLIENT_ID: "${HACIENDA_AUTH_PRODUCTION_CLIENT_ID:-api-prod}"
+  # Bounds every IdP token request, including the one the credential-save
+  # preflight runs inside a request a person is waiting on.
+  HACIENDA_AUTH_TIMEOUT_MS: "${HACIENDA_AUTH_TIMEOUT_MS:-5000}"
+  # Hacienda's fixed, allowlisted reception (submission + query-by-key) API base
+  # URLs (see services/core/src/hacienda/reception-client.ts and config.ts's
+  # `HACIENDA_RECEPTION_*` fields). The trailing slash is significant: a document
+  # is queried at `{baseUrl}{clave}`. Only override for local testing.
+  HACIENDA_RECEPTION_SANDBOX_BASE_URL: "${HACIENDA_RECEPTION_SANDBOX_BASE_URL:-https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/recepcion/}"
+  HACIENDA_RECEPTION_PRODUCTION_BASE_URL: "${HACIENDA_RECEPTION_PRODUCTION_BASE_URL:-https://api.comprobanteselectronicos.go.cr/recepcion/v1/recepcion/}"
+  # Fiscal invoice worker (services/core/src/invoices/processor.ts). The retry
+  # budget bounds RETRYABLE failures only (transport/5xx/429/unrecoverable 401);
+  # a Hacienda rejection or a 400 never consumes it. The polling window is
+  # INVOICE_POLL_INTERVAL_MS x INVOICE_POLL_MAX_ATTEMPTS (default ~40 minutes)
+  # before an invoice stuck in `procesando` is escalated to permanent_error.
+  INVOICE_MAX_ATTEMPTS: "${INVOICE_MAX_ATTEMPTS:-8}"
+  INVOICE_RETRY_BACKOFF_MS: "${INVOICE_RETRY_BACKOFF_MS:-5000}"
+  INVOICE_RETRY_MAX_BACKOFF_MS: "${INVOICE_RETRY_MAX_BACKOFF_MS:-300000}"
+  INVOICE_RETRY_JITTER_RATIO: "${INVOICE_RETRY_JITTER_RATIO:-0.25}"
+  INVOICE_POLL_INTERVAL_MS: "${INVOICE_POLL_INTERVAL_MS:-15000}"
+  INVOICE_POLL_MAX_ATTEMPTS: "${INVOICE_POLL_MAX_ATTEMPTS:-160}"
+  # Signed webhook outbox (services/core/src/webhooks/). Delivery is bounded and
+  # at-least-once; a consumer outage can only exhaust WEBHOOK_MAX_ATTEMPTS and
+  # never changes an invoice's fiscal state. WEBHOOK_LEASE_MS (how long a claimed
+  # delivery is reserved) must exceed WEBHOOK_TIMEOUT_MS, or an in-flight attempt
+  # could be claimed twice -- config.ts rejects that combination at startup.
+  # WEBHOOK_SECRET_OVERLAP_SECONDS is the default window in which a rotated
+  # secret's predecessor keeps signing alongside the new one.
+  WEBHOOK_MAX_ATTEMPTS: "${WEBHOOK_MAX_ATTEMPTS:-8}"
+  WEBHOOK_RETRY_BACKOFF_MS: "${WEBHOOK_RETRY_BACKOFF_MS:-2000}"
+  WEBHOOK_RETRY_MAX_BACKOFF_MS: "${WEBHOOK_RETRY_MAX_BACKOFF_MS:-300000}"
+  WEBHOOK_RETRY_JITTER_RATIO: "${WEBHOOK_RETRY_JITTER_RATIO:-0.25}"
+  WEBHOOK_TIMEOUT_MS: "${WEBHOOK_TIMEOUT_MS:-10000}"
+  WEBHOOK_BATCH_SIZE: "${WEBHOOK_BATCH_SIZE:-20}"
+  WEBHOOK_POLL_INTERVAL_MS: "${WEBHOOK_POLL_INTERVAL_MS:-1000}"
+  WEBHOOK_LEASE_MS: "${WEBHOOK_LEASE_MS:-60000}"
+  WEBHOOK_SECRET_OVERLAP_SECONDS: "${WEBHOOK_SECRET_OVERLAP_SECONDS:-86400}"
+  # Representation rendering (services/core/src/representation/). Every accepted
+  # document owes a PDF; the drain is bounded the same way the webhook outbox is.
+  # Exhausting RENDER_MAX_ATTEMPTS marks the OUTBOX ROW failed with its last
+  # error -- the invoice stays accepted with its three fiscal artifacts, because
+  # nothing this runner can reach writes invoice status. RENDER_TIMEOUT_MS is a
+  # real deadline: the render runs in its own short-lived child process and that
+  # process is killed when it passes, which is also what keeps the renderer's
+  # native memory from accumulating in the worker. RENDER_LEASE_MS (how long a
+  # claimed row is reserved) must exceed RENDER_TIMEOUT_MS -- config.ts rejects
+  # that combination at startup -- so that one render cannot outlive the claim
+  # that reserved it. It is NOT what makes the PDF write-once: a batch drains
+  # sequentially, so rows late in a batch of RENDER_BATCH_SIZE can become
+  # re-claimable while the worker is still on earlier ones. Write-once is the
+  # unique index on (invoice_id, artifact_type) plus ON CONFLICT DO NOTHING.
+  RENDER_MAX_ATTEMPTS: "${RENDER_MAX_ATTEMPTS:-5}"
+  RENDER_RETRY_BACKOFF_MS: "${RENDER_RETRY_BACKOFF_MS:-5000}"
+  RENDER_RETRY_MAX_BACKOFF_MS: "${RENDER_RETRY_MAX_BACKOFF_MS:-300000}"
+  RENDER_RETRY_JITTER_RATIO: "${RENDER_RETRY_JITTER_RATIO:-0.25}"
+  RENDER_TIMEOUT_MS: "${RENDER_TIMEOUT_MS:-30000}"
+  RENDER_BATCH_SIZE: "${RENDER_BATCH_SIZE:-10}"
+  RENDER_POLL_INTERVAL_MS: "${RENDER_POLL_INTERVAL_MS:-2000}"
+  RENDER_LEASE_MS: "${RENDER_LEASE_MS:-120000}"
+  # Hacienda sandbox acceptance gate (services/core/src/e2e/). Unset by default:
+  # `bun run test:sandbox` then skips and names what is missing. The *_PATH
+  # values are paths to files inside the read-only secrets mount above -- the
+  # certificate PIN and IdP password never travel through the environment.
+  TIMBRE_SANDBOX_CERTIFICATE_PATH: "${TIMBRE_SANDBOX_CERTIFICATE_PATH:-}"
+  TIMBRE_SANDBOX_CERTIFICATE_PIN_PATH: "${TIMBRE_SANDBOX_CERTIFICATE_PIN_PATH:-}"
+  TIMBRE_SANDBOX_USERNAME_PATH: "${TIMBRE_SANDBOX_USERNAME_PATH:-}"
+  TIMBRE_SANDBOX_PASSWORD_PATH: "${TIMBRE_SANDBOX_PASSWORD_PATH:-}"
+  TIMBRE_SANDBOX_ISSUER_IDENTIFICATION: "${TIMBRE_SANDBOX_ISSUER_IDENTIFICATION:-}"
+  TIMBRE_SANDBOX_ISSUER_IDENTIFICATION_TYPE: "${TIMBRE_SANDBOX_ISSUER_IDENTIFICATION_TYPE:-}"
+  TIMBRE_SANDBOX_ISSUER_NAME: "${TIMBRE_SANDBOX_ISSUER_NAME:-}"
+  TIMBRE_SANDBOX_ACTIVITY_CODE: "${TIMBRE_SANDBOX_ACTIVITY_CODE:-}"
+  TIMBRE_SANDBOX_RECEIVER_IDENTIFICATION: "${TIMBRE_SANDBOX_RECEIVER_IDENTIFICATION:-}"
+  TIMBRE_SANDBOX_RECEIVER_IDENTIFICATION_TYPE: "${TIMBRE_SANDBOX_RECEIVER_IDENTIFICATION_TYPE:-}"
+  TIMBRE_SANDBOX_EMAIL: "${TIMBRE_SANDBOX_EMAIL:-}"
+  TIMBRE_SANDBOX_ISSUER_PROVINCE: "${TIMBRE_SANDBOX_ISSUER_PROVINCE:-}"
+  TIMBRE_SANDBOX_ISSUER_CANTON: "${TIMBRE_SANDBOX_ISSUER_CANTON:-}"
+  TIMBRE_SANDBOX_ISSUER_DISTRICT: "${TIMBRE_SANDBOX_ISSUER_DISTRICT:-}"
+  TIMBRE_SANDBOX_ISSUER_BARRIO: "${TIMBRE_SANDBOX_ISSUER_BARRIO:-}"
+  TIMBRE_SANDBOX_ISSUER_OTRAS_SENAS: "${TIMBRE_SANDBOX_ISSUER_OTRAS_SENAS:-}"
+  TIMBRE_ARTIFACT_ARCHIVE_DIR: "${TIMBRE_ARTIFACT_ARCHIVE_DIR:-/app/artifacts}"
+  TIMBRE_ARTIFACT_RETENTION_DAYS: "${TIMBRE_ARTIFACT_RETENTION_DAYS:-}"
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-timbre}"
+      POSTGRES_USER: "${POSTGRES_USER:-timbre}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-timbre-local-development-password}"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - core
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - core
+
+  migrate:
+    <<: *core-service
+    environment: *core-environment
+    command: ["bun", "run", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    <<: *core-service
+    environment:
+      <<: *core-environment
+      LOCAL_DEVELOPMENT_SEED_ENABLED: "${LOCAL_DEVELOPMENT_SEED_ENABLED:-true}"
+      LOCAL_DEVELOPMENT_API_KEY: "${LOCAL_DEVELOPMENT_API_KEY:-timbre-local-development-key}"
+      LOCAL_ACCOUNT_ID: "${LOCAL_ACCOUNT_ID:-44444444-4444-4444-8444-444444444444}"
+      LOCAL_PROJECT_ID: "${LOCAL_PROJECT_ID:-11111111-1111-4111-8111-111111111111}"
+      LOCAL_API_KEY_ID: "${LOCAL_API_KEY_ID:-55555555-5555-4555-8555-555555555555}"
+      LOCAL_ISSUER_ID: "${LOCAL_ISSUER_ID:-22222222-2222-4222-8222-222222222222}"
+      LOCAL_ISSUER_ENVIRONMENT_CREDENTIAL_ID: "${LOCAL_ISSUER_ENVIRONMENT_CREDENTIAL_ID:-66666666-6666-4666-8666-666666666666}"
+    command: ["bun", "run", "db:seed"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    <<: *core-service
+    environment: *core-environment
+    command: ["bun", "--watch", "src/server.ts"]
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const response = await fetch('http://127.0.0.1:3000/health'); if (!response.ok) process.exit(1)"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    <<: *core-service
+    environment: *core-environment
+    command: ["bun", "--watch", "src/worker.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  timbre_artifact_archive:
+
+networks:
+  core:
+    driver: bridge

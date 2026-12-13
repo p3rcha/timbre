@@ -1,0 +1,61 @@
+{
+  "name": "@timbre/core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/p3rcha/timbre.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "build": "bun build src/server.ts src/worker.ts --outdir dist --target bun",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:sandbox": "TIMBRE_SANDBOX_ACCEPTANCE=true bun test src/e2e/hacienda-sandbox.test.ts --timeout 180000",
+    "sandbox:smoke": "TIMBRE_SANDBOX_ACCEPTANCE=true bun scripts/sandbox-smoke.ts",
+    "start:server": "bun src/server.ts",
+    "start:worker": "bun src/worker.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "bun src/db/seed.ts",
+    "fiscal:verify-artifacts": "bun scripts/verify-fiscal-artifacts.ts",
+    "artifacts:archive": "bun scripts/artifacts-archive.ts",
+    "cabys:ingest": "bun scripts/ingest-cabys.ts",
+    "keys:rotate": "bun scripts/rotate-keys.ts",
+    "kms:init": "bun scripts/kms-init.ts",
+    "test:kms": "RUN_TRANSIT_INTEGRATION_TESTS=true bun test src/lib/kms/transit.integration.test.ts"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.5.1",
+    "@peculiar/webcrypto": "^1.7.1",
+    "@peculiar/x509": "^2.0.0",
+    "@react-pdf/renderer": "^4.8.1",
+    "@scalar/hono-api-reference": "^0.11.11",
+    "@sentry/bun": "11.1.0",
+    "@xmldom/xmldom": "^0.9.10",
+    "bullmq": "^6.3.4",
+    "decimal.js": "^10.6.0",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.12.30",
+    "ioredis": "^5.11.1",
+    "node-forge": "^1.4.0",
+    "postgres": "^3.4.9",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.8",
+    "reflect-metadata": "^0.2.2",
+    "xadesjs": "^2.6.7",
+    "xmldsigjs": "^2.8.7",
+    "xpath": "^0.0.34",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "@types/node-forge": "^1.3.14",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.18",
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^7.0.2"
+  }
+}

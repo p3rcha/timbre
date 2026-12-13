@@ -1,0 +1,2 @@
+ALTER TABLE "issuer_environment_credentials" ADD COLUMN "verified_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "issuer_environment_credentials" ADD COLUMN "verification_error" text;

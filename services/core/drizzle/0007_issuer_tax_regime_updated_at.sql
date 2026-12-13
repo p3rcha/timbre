@@ -1,0 +1,1 @@
+ALTER TABLE "issuer_profiles" ADD COLUMN "tax_regime_updated_at" timestamp with time zone DEFAULT now() NOT NULL;
