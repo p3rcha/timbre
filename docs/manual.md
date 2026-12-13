@@ -4,7 +4,7 @@ Timbre convierte datos de ventas corrientes en facturas electrónicas de Costa R
 
 Le enviás a Timbre un JSON con lo que vendiste: código CAByS, cantidad, precio unitario. De ahí en adelante Timbre se encarga de todo lo fiscal: deriva cada campo de impuesto desde el catálogo CAByS, valida el documento contra las reglas de la FE v4.4 de Hacienda, calcula cada total monetario, asigna el consecutivo oficial y la clave de 50 dígitos, genera el XML autoritativo, lo valida contra los XSD incluidos en el repositorio, lo firma con tu certificado (XAdES-EPES, comprometiéndose con la política de firma publicada por Hacienda), lo envía a Hacienda, le da seguimiento hasta que Hacienda emite su veredicto y te notifica con un webhook firmado. Cada artefacto que produce en el camino queda descargable y verificable por hash.
 
-Este manual es para quien **integra** con Timbre. Para operar el servicio (Docker, migraciones, comandos de verificación, la compuerta de aceptación del sandbox), ver [`services/core/README.md`](../services/core/README.md).
+Este manual es para quien **integra** con Timbre. Para operar el servicio (Docker, migraciones, comandos de verificación, la compuerta de aceptación del sandbox), ver [Autoalojar el motor](autoalojar.md) y el resto de la [documentación de operación](index.md).
 
 > **Estado:** las limitaciones conocidas están en [Limitaciones actuales](#limitaciones-actuales). Leé esa sección antes de planificar una integración.
 
@@ -95,7 +95,7 @@ Podés crear una factura en una llamada (`finalize: true`) o en dos (crear un bo
 
 ## Primeros pasos
 
-Levantá el stack (detalles en el [README del servicio](../services/core/README.md)):
+Levantá el stack (detalles en [Autoalojar el motor](autoalojar.md)):
 
 ```bash
 docker compose up --build
@@ -724,21 +724,7 @@ Un código más, `cabys_withdrawn`, figura en el contrato pero **hoy no puede le
 
 ## Referencia de configuración
 
-Se define por variables de entorno; `compose.yaml` documenta cada valor por defecto. Las que conviene conocer como integrador:
-
-| Variable | Por defecto | Efecto |
-| --- | --- | --- |
-| `RECEIVER_VALIDATION_POLICY` | `required` | `required` rechaza receptores no confirmables, `best_effort` registra una advertencia, `disabled` verifica solo el formato. Las consultas van al padrón público de Hacienda y se cachean (24 h las positivas, 1 h las negativas). |
-| `INVOICE_MAX_ATTEMPTS` | `8` | Presupuesto de reintentos para fallos *reintentables* de Hacienda. Un rechazo nunca lo consume. |
-| `INVOICE_POLL_INTERVAL_MS` × `INVOICE_POLL_MAX_ATTEMPTS` | 15 s × 160 | Cuánto tiempo puede una factura permanecer en `procesando` (~40 min) antes de escalar a `permanent_error`. |
-| `INVOICE_WORKER_CONCURRENCY` | `10` | Trabajos simultáneos que procesa el worker BullMQ de facturas. BullMQ usa 1 por defecto, lo que serializa cada ida y vuelta de envío y sondeo: una ráfaga de envíos se encola uno detrás de otro incluso después de que Hacienda ya los aceptó. |
-| `WEBHOOK_MAX_ATTEMPTS` | `8` | Intentos de entrega antes de marcar una entrega como `failed`. |
-| `WEBHOOK_SECRET_OVERLAP_SECONDS` | `86400` | Superposición por defecto en una rotación. |
-| `WEBHOOK_TIMEOUT_MS` / `WEBHOOK_LEASE_MS` | 10 s / 60 s | Tiempo límite HTTP por entrega, y cuánto se reserva una entrega reclamada. El lease debe superar al timeout; el servicio se niega a arrancar en caso contrario. |
-| `RATE_LIMIT_WINDOW_SECONDS` | `60` | Ventana del límite de tasa; el techo por proyecto es un atributo del proyecto. |
-| `API_DOCS_ENABLED` | `false` | Sirve `/docs` y `/openapi.json`, ambos sin autenticación. |
-
-Los endpoints de IdP y de recepción de Hacienda son configuración fija del servidor, en lista permitida. Nada en una solicitud puede redirigir un envío a otro lugar.
+Esta sección vive ahora en [Referencia de configuración](configuracion.md).
 
 ---
 
@@ -767,10 +753,4 @@ Lo que todavía NO distingue el tipo de documento es la **derivación de impuest
 
 ## Pasar a producción
 
-1. **Pasá la compuerta del sandbox con la compilación que vas a desplegar**; ver el README del servicio. Una suite unitaria en verde es necesaria pero no suficiente.
-2. **Resolvé la gestión de llaves en serio.** `TIMBRE_MASTER_KEY` es una llave AES-GCM guardada en el entorno; producción pide cifrado de sobre respaldado por un KMS (AWS KMS, Vault Transit).
-3. **Conectá un cliente verificado del padrón de contribuyentes** y devolvé `RECEIVER_VALIDATION_POLICY` a `required`.
-4. **Usá un proyecto de producción.** El ambiente es fijo por proyecto; no podés cambiar uno existente.
-5. **Verificá las firmas de los webhooks y deduplicá por id de entrega** antes de actuar sobre una notificación.
-6. **Mantené `/docs` cerrado** (`API_DOCS_ENABLED=false`) salvo que exponerlo sea una decisión deliberada: no tiene autenticación.
-7. **Conservá los artefactos.** El XML firmado y la respuesta de Hacienda son tu evidencia fiscal; se registran sus hashes SHA-256 para que puedas demostrar la integridad más adelante.
+Esta sección vive ahora en [Pasar a producción](produccion.md).

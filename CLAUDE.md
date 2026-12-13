@@ -52,7 +52,7 @@ docker compose run --rm api bun run fiscal:verify-artifacts
 Los tests de integración (`*.integration.test.ts`) necesitan PostgreSQL y Redis
 reales y `RUN_DATABASE_INTEGRATION_TESTS=true`. **Truncan las tablas que
 usan.** Nunca los apuntes a datos que importen y nunca los corras mientras hay
-una corrida de carga en curso (ver `services/core/README.md`). La compuerta del
+una corrida de carga en curso (ver `docs/pruebas-de-carga.md`). La compuerta del
 sandbox de Hacienda (`test:sandbox`, `sandbox:smoke`) es opt-in y envía
 documentos reales al sandbox; no la corras salvo que te lo pidan y tengas
 credenciales.

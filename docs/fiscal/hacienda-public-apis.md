@@ -1,3 +1,8 @@
+---
+title: APIs públicas de Hacienda
+description: Los endpoints que Hacienda expone sin credenciales y qué devuelve cada uno.
+---
+
 # APIs públicas de Hacienda
 
 Los endpoints que Hacienda expone **sin credenciales**, y exactamente qué devuelve

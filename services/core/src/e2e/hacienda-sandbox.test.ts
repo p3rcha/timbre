@@ -14,7 +14,7 @@ import { localMasterKeyProvider } from "../lib/key-provider";import {
  * real sandbox and require an official `aceptado`.
  *
  * Run it with `bun run test:sandbox` inside the API container, with the sandbox
- * certificate and IdP credentials mounted (see `services/core/README.md`).
+ * certificate and IdP credentials mounted (see `docs/compuerta-sandbox.md`).
  *
  * Two conditions must BOTH hold before anything is sent: the explicit
  * `TIMBRE_SANDBOX_ACCEPTANCE=true` opt-in (which `test:sandbox` sets inline) and

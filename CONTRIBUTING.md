@@ -34,7 +34,7 @@ docker compose run --rm api bun run typecheck
 docker compose run --rm api bun test
 ```
 
-Los tests de integración (los `*.integration.test.ts`) usan PostgreSQL y Redis reales y están desactivados salvo que definas `RUN_DATABASE_INTEGRATION_TESTS=true`. **Vacían las tablas que usan**: corrélos solo contra una base desechable, nunca contra datos que te importen. El resto de comandos (migraciones, sandbox de Hacienda, pruebas de carga) está en el [README del servicio](services/core/README.md).
+Los tests de integración (los `*.integration.test.ts`) usan PostgreSQL y Redis reales y están desactivados salvo que definas `RUN_DATABASE_INTEGRATION_TESTS=true`. **Vacían las tablas que usan**: corrélos solo contra una base desechable, nunca contra datos que te importen. El resto de comandos (migraciones, sandbox de Hacienda, pruebas de carga) está en la [documentación de operación](docs/index.md).
 
 Si cambiás `services/core/src/db/schema.ts`, generá la migración con `bun run db:generate` y commiteala junto al cambio. Las migraciones se generan, nunca se escriben a mano.
 

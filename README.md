@@ -85,7 +85,7 @@ Todo corre en contenedores; desde la raíz del repositorio:
 | `docker compose logs --follow api worker` | Sigue los logs |
 | `docker compose down -v` | Detiene todo y **borra** los datos locales |
 
-El detalle (migraciones, llaves y rotación, métricas, pruebas de carga, compuerta del sandbox) está en el [README del servicio](services/core/README.md).
+El detalle (migraciones, llaves y rotación, métricas, pruebas de carga, compuerta del sandbox) está en la [documentación del motor](docs/index.md).
 
 ## Documentación
 
@@ -93,8 +93,8 @@ Toda la documentación está en español, salvo el código, sus comentarios, los
 
 | Documento | Contenido |
 | --- | --- |
-| [Manual](docs/manual.md) | Modelo, recorrido de la primera factura, webhooks, artefactos, referencia de la API y de errores, limitaciones |
-| [README del servicio](services/core/README.md) | Operación: Docker, llaves, KMS, métricas, carga, sandbox |
+| [Manual](docs/manual.md) | Modelo, recorrido de la primera factura, webhooks, artefactos, referencia de errores, limitaciones |
+| [Documentación del motor](docs/index.md) | Autoalojar, configuración, operación, llaves y KMS, métricas, carga, sandbox |
 | [Inquilinato](docs/architecture/tenancy.md) | Un motor, dos despliegues: autoalojado y alojado |
 | [Matriz de conformidad FE v4.4](docs/fiscal/fe-v4.4-conformance-matrix.md) | Cada campo del XSD y cómo lo trata Timbre |
 | [Manifiesto de fuentes](docs/fiscal/hacienda-v4.4-source-manifest.md) | Artefactos oficiales incluidos, con checksums |

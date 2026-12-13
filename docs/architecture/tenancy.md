@@ -1,3 +1,8 @@
+---
+title: Inquilinato: un motor, dos despliegues
+description: Cómo el mismo motor sirve a un contribuyente en su servidor y a muchos en una oferta alojada.
+---
+
 # Inquilinato: un motor, dos despliegues
 
 El mismo binario factura para un contribuyente en su propio servidor y para cientos
