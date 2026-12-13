@@ -30,7 +30,7 @@
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",
     "@peculiar/webcrypto": "^1.7.1",
-    "@peculiar/x509": "^2.0.0",
+    "@peculiar/x509": "^3.1.0",
     "@react-pdf/renderer": "^4.9.2",
     "@scalar/hono-api-reference": "^0.12.30",
     "@sentry/bun": "11.25.0",
