@@ -1,3 +1,8 @@
+---
+title: Manifiesto de fuentes de la FE v4.4 de Hacienda
+description: De dónde salió cada artefacto vendorizado, cuándo se obtuvo y su huella.
+---
+
 # Manifiesto de fuentes de la FE v4.4 de Hacienda
 
 Obtenido: 2026-07-19 (America/Costa_Rica). Reverificado contra las fuentes en vivo

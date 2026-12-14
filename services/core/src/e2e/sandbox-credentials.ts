@@ -201,7 +201,7 @@ export function describeMissingCredentials(missing: string[]): string {
   return [
     "Skipping the Hacienda sandbox acceptance gate: no sandbox credentials are mounted.",
     ...missing.map((entry) => `  - ${entry}`),
-    "  See services/core/README.md for the required mounts.",
+    "  See docs/compuerta-sandbox.md for the required mounts.",
   ].join("\n");
 }
 

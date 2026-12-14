@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "artifacts": [
+    {
+      "id": "scalar-api-reference-standalone-1.62.9",
+      "title": "Scalar API Reference, standalone browser bundle",
+      "authority": "Scalar (https://github.com/scalar/scalar), MIT license",
+      "url": "https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.62.9.tgz",
+      "localPath": "standalone.js",
+      "sha256": "9f4c76a736c3f39c513ecc874f59183d90295eb2a9f1e1b0228c9a8f66ab0982",
+      "vendored": true,
+      "usage": "Served at GET /docs/scalar.js so the interactive API reference works without internet access. Extracted unmodified from dist/browser/standalone.js of the published package."
+    }
+  ]
+}

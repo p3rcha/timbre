@@ -14,6 +14,9 @@ x-core-service: &core-service
     - ./services/core/drizzle.config.ts:/app/drizzle.config.ts:ro
     - ./services/core/package.json:/app/package.json:ro
     - ./services/core/tsconfig.json:/app/tsconfig.json:ro
+    # The published documentation, so `bun run docs:api` can regenerate the API
+    # reference and the docs tests can check it from inside the container.
+    - ./docs:/docs
     # Hacienda sandbox acceptance credentials, read-only and OPTIONAL.
     # Point TIMBRE_SANDBOX_SECRETS_DIR at a directory holding certificate.p12,
     # certificate.pin, username and password; the acceptance gate skips cleanly

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { join } from "node:path";
+import { verifyFiscalArtifacts } from "../scripts/verify-fiscal-artifacts";
 import type { AuthEnvironment } from "./middleware/auth";
 import { registerApiDocumentation } from "./openapi";
 import { createCatalogRoutes } from "./routes/catalogs";
@@ -10,8 +12,7 @@ import { createReceiverRoutes } from "./routes/receivers";
 import { createWebhookRoutes } from "./routes/webhooks";
 import { createApp } from "./server";
 
-const scalarCdn =
-  "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.62.9";
+const scalarScript = "/docs/scalar.js";
 
 interface OpenApiDocument {
   openapi: string;
@@ -243,6 +244,26 @@ describe("API documentation", () => {
     );
   });
 
+  test("serves the Scalar bundle itself, byte for byte what the manifest pins", async () => {
+    const app = new OpenAPIHono<AuthEnvironment>();
+    registerApiDocumentation(app);
+
+    const response = await app.request("/docs/scalar.js");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/javascript");
+    expect(bytes.byteLength).toBeGreaterThan(1_000_000);
+    expect(new TextDecoder().decode(bytes.slice(0, 400))).toContain(
+      "@scalar/api-reference 1.62.9",
+    );
+    await expect(
+      verifyFiscalArtifacts(
+        join(import.meta.dir, "../resources/scalar/manifest.json"),
+      ),
+    ).resolves.toContain("Verified 1 pinned artifact");
+  });
+
   test("serves Scalar without embedding credentials", async () => {
     const app = new OpenAPIHono<AuthEnvironment>();
     registerApiDocumentation(app);
@@ -258,10 +279,10 @@ describe("API documentation", () => {
     const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(
       (match) => match[1],
     );
-    expect(scriptSources).toEqual([scalarCdn]);
-    expect(html).not.toContain(
-      'src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"',
-    );
+    // Same origin only: a reference page that needs the internet renders blank
+    // on the networks self-hosted deployments tend to run on.
+    expect(scriptSources).toEqual([scalarScript]);
+    expect(html).not.toMatch(/https?:\/\/cdn\./);
 
     const configurationMatch = html.match(
       /Scalar\.createApiReference\('#app',\s*(\{[\s\S]*?\})\s*\)/,
