@@ -216,8 +216,17 @@ export function exampleOf(
   return PLACEHOLDERS[flat.format ?? ""] ?? "string"
 }
 
+/**
+ * Backslashes are escaped before pipes: otherwise a description that already
+ * contains `\|` or a regex such as `\.` would be read by Markdown as an escape
+ * and the table cell would render wrong or split in two.
+ */
 function cell(text: unknown): string {
-  return String(text ?? "").replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|").trim()
+  return String(text ?? "")
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .trim()
 }
 
 function table(headers: string[], rows: string[][]): string {

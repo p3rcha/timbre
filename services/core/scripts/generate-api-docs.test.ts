@@ -117,6 +117,24 @@ describe("renderApiFiles", () => {
     expect(files.get("api/emisores.md")).toContain("title: Emisores\n")
   })
 
+  test("escapes backslashes before pipes, so a regex or an existing escape survives the table", () => {
+    const tricky: OpenApiDocument = {
+      ...document,
+      paths: {
+        "/health": {
+          get: {
+            tags: ["System"],
+            responses: { "200": { description: "Matches ^\\d+\\.\\d+$ and a\\|b" } },
+          },
+        },
+      },
+    }
+
+    const page = renderApiFiles(tricky).get("api/sistema.md") ?? ""
+
+    expect(page).toContain("Matches ^\\\\d+\\\\.\\\\d+$ and a\\\\\\|b")
+  })
+
   test("refuses an operation whose tag no page covers, so it cannot go undocumented", () => {
     const orphan: OpenApiDocument = {
       ...document,
