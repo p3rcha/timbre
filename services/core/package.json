@@ -22,6 +22,7 @@
     "db:seed": "bun src/db/seed.ts",
     "fiscal:verify-artifacts": "bun scripts/verify-fiscal-artifacts.ts",
     "docs:verify": "bun scripts/verify-docs.ts",
+    "docs:api": "bun scripts/generate-api-docs.ts",
     "artifacts:archive": "bun scripts/artifacts-archive.ts",
     "cabys:ingest": "bun scripts/ingest-cabys.ts",
     "keys:rotate": "bun scripts/rotate-keys.ts",

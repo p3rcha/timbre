@@ -47,6 +47,7 @@ docker compose run --rm api bun run typecheck
 docker compose run --rm api bun test                 # nivel unitario; los de integración se saltan solos
 docker compose run --rm api bun run db:generate      # migración tras editar src/db/schema.ts
 docker compose run --rm api bun run fiscal:verify-artifacts
+docker compose run --rm api bun run docs:api         # regenera docs/api/ tras cambiar rutas o esquemas
 ```
 
 Los tests de integración (`*.integration.test.ts`) necesitan PostgreSQL y Redis

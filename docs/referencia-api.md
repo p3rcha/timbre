@@ -5,6 +5,8 @@ description: La descripción OpenAPI del motor, la verificación de webhooks, lo
 
 # Referencia de la API
 
+El motor describe su API en OpenAPI 3.1. El documento completo está versionado en [`api/openapi.json`](api/openapi.json), y las páginas de esta sección se generan desde él, con un ejemplo en `curl` por endpoint: [emisores](api/emisores.md), [receptores](api/receptores.md), [catálogos](api/catalogos.md), [cotizaciones](api/cotizaciones.md), [facturas](api/facturas.md), [webhooks](api/webhooks.md) y [salud, operación y uso](api/sistema.md). No se editan a mano: cambian con el código (`bun run docs:api`).
+
 ## Documentación de la API
 
 El stack de desarrollo de Compose habilita la documentación de la API por defecto. `GET /docs` y `GET /openapi.json` no tienen autenticación a propósito y no están cubiertos por el límite de tasa por proyecto. `API_DOCS_ENABLED`, junto con los controles de despliegue y de acceso a la red, forman su frontera de acceso; no consideres la autenticación por API key del proyecto como protección de estas rutas. No habilites la documentación en producción salvo que exponerla sea una decisión operativa explícita.

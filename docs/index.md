@@ -32,7 +32,7 @@ El motor corre en tu infraestructura, con tu base de datos, tus llaves y tus cer
 
 **Integrar**
 
-- [Referencia de la API](referencia-api.md): OpenAPI, webhooks, artefactos y convenciones.
+- [Referencia de la API](referencia-api.md): OpenAPI, un ejemplo en `curl` por endpoint, webhooks, artefactos y convenciones.
 - [Catálogo CAByS](catalogo-cabys.md): cargar el catálogo y cotizar sin emitir.
 - [Métricas](metricas.md) y [pruebas de carga](pruebas-de-carga.md).
 - [Manual del producto](https://github.com/p3rcha/timbre/blob/main/docs/manual.md): el recorrido completo de la primera factura, con ejemplos de `curl`.

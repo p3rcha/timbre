@@ -82,6 +82,7 @@ Todo corre en contenedores; desde la raíz del repositorio:
 | `docker compose run --rm api bun test` | Tests unitarios (los de integración requieren `RUN_DATABASE_INTEGRATION_TESTS=true` y **vacían tablas**) |
 | `docker compose run --rm api bun run db:generate` | Genera la migración tras cambiar `src/db/schema.ts` |
 | `docker compose run --rm api bun run fiscal:verify-artifacts` | Verifica los XSD y fuentes contra su manifiesto |
+| `docker compose run --rm api bun run docs:api` | Regenera `docs/api/` (OpenAPI y referencia) tras cambiar rutas o esquemas |
 | `docker compose logs --follow api worker` | Sigue los logs |
 | `docker compose down -v` | Detiene todo y **borra** los datos locales |
 

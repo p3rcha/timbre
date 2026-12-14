@@ -52,6 +52,7 @@ Si cambiás `services/core/src/db/schema.ts`, generá la migración con `bun run
 - **Nunca commitees secretos**: certificados, PIN, contraseñas del IdP, tokens ni llaves privadas. `secrets/`, `*.p12` y `.env` ya están en `.gitignore`; el único `.p12` versionado es un certificado de prueba autofirmado (ver `services/core/test/fixtures/certificates/README.md`).
 - **Los artefactos oficiales de Hacienda no se editan.** Los archivos de `services/core/resources/` se verifican byte a byte con `bun run fiscal:verify-artifacts`. Si Hacienda publica una versión nueva, se actualiza el manifiesto junto con los archivos.
 - **No copies código de origen incierto.** Si una implementación de la comunidad tiene otra licencia (por ejemplo AGPL en otro proyecto), se consulta como referencia, pero no se copia ni se adapta aquí sin que su licencia lo permita de forma explícita.
+- **La referencia de la API se genera, no se escribe.** `docs/api/` sale de los esquemas que validan las solicitudes; si cambiás una ruta o un esquema, corré `docker compose run --rm api bun run docs:api` y commiteá el resultado. Un test falla si queda desactualizada.
 - **La API devuelve códigos, no prosa.** Un error es `{ error, message }`: `error` es una clave estable en `snake_case` y `message` es inglés para quien desarrolla. Nada de eso se le muestra a una persona final.
 
 ### Cambios fiscales
