@@ -23,7 +23,7 @@
         "react": "^19.3.1",
         "reflect-metadata": "^0.2.2",
         "xadesjs": "^3.1.0",
-        "xmldsigjs": "^2.8.7",
+        "xmldsigjs": "^3.1.0",
         "xpath": "^0.1.0",
         "zod": "^4.6.7",
       },
@@ -548,7 +548,7 @@
 
     "xml-core": ["xml-core@1.2.5", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "@xmldom/xmldom": "^0.8.10", "xpath": "^0.0.34" } }, "sha512-fr5nZwVzTZAp+/EqXDD7VOn82OOwgICMNh3mA2TGscxVyiAc8FhoQrCsMLgjEI43fioy17Zx+QLlNz6lqJjl9Q=="],
 
-    "xmldsigjs": ["xmldsigjs@2.8.7", "", { "dependencies": { "asn1js": "^3.0.6", "pkijs": "^3.4.0", "pvtsutils": "^1.3.6", "pvutils": "^1.1.3", "tslib": "^2.8.1", "xml-core": "^1.2.5", "xpath": "^0.0.34" } }, "sha512-Ia9g1zEBnmfgTLdxcCFCU0PxG68ADdKDGh9CdjFd6KhB5bmKInDkecBfzxGZUjkRN3Gwk08cI/cvBfwreiqMtg=="],
+    "xmldsigjs": ["xmldsigjs@3.1.0", "", { "dependencies": { "@peculiar/utils": "^4.1.0" }, "peerDependencies": { "asn1js": "^4.0.0", "pkijs": "^4.0.0", "xml-core": "^3.1.0" } }, "sha512-3CaNfDGdzcTSXefqgWM6XQsGgJFgF4SU6yioOp0glsYmXuyaMpzSCSUWL6yCJ9TsS5f7pGrIzxQkup0eNoO3Ug=="],
 
     "xpath": ["xpath@0.1.0", "", {}, "sha512-p2A4mxd3/chYyTKQGCVqnP3Vuud95BU/9iVgnWk30asx6PRoloCwIpdoh+jQpkkr//uQeDr2O9S2iK6/hNlzYA=="],
 
@@ -591,10 +591,6 @@
     "webcrypto-core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 
     "xml-core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
-
-    "xmldsigjs/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
-
-    "xmldsigjs/xpath": ["xpath@0.0.34", "", {}, "sha512-FxF6+rkr1rNSQrhUNYrAFJpRXNzlDoMxeXN5qI84939ylEv3qqPFKa85Oxr6tDaJKqwW6KKyo2v26TSv3k6LeA=="],
 
     "@esbuild-kit/core-utils/esbuild/@esbuild/android-arm": ["@esbuild/android-arm@0.18.20", "", { "os": "android", "cpu": "arm" }, "sha512-fyi7TDI/ijKKNZTUJAQqiG5T7YjJXgnzkURqmGj13C6dCqckZBLdl4h7bkhHt/t0WP+zO9/zwroDvANaOqO5Sw=="],
 
