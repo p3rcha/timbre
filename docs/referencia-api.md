@@ -11,7 +11,7 @@ El motor describe su API en OpenAPI 3.1. El documento completo está versionado 
 
 El stack de desarrollo de Compose habilita la documentación de la API por defecto. `GET /docs` y `GET /openapi.json` no tienen autenticación a propósito y no están cubiertos por el límite de tasa por proyecto. `API_DOCS_ENABLED`, junto con los controles de despliegue y de acceso a la red, forman su frontera de acceso; no consideres la autenticación por API key del proyecto como protección de estas rutas. No habilites la documentación en producción salvo que exponerla sea una decisión operativa explícita.
 
-El navegador de quien visita descarga el script de Scalar fijado a una versión exacta desde `https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.62.9`. Quien opera debe contemplar el acceso de red del navegador, y la Content Security Policy debe permitir ese origen y recurso exactos de jsDelivr donde corresponda.
+El script de Scalar lo sirve el propio motor en `GET /docs/scalar.js`, desde un bundle vendorizado en `services/core/resources/scalar/` y fijado por SHA-256. El visor está configurado para no contactar a terceros (sin tipografías alojadas, telemetría, agente de IA ni MCP), así que la documentación interactiva funciona en una red sin salida y la Content Security Policy solo necesita permitir el mismo origen.
 
 ## Webhooks
 

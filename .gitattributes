@@ -16,6 +16,10 @@ services/core/resources/hacienda/** -text
 # caught it until CI actually ran fiscal:verify-artifacts for the first time.
 services/core/resources/fonts/** -text
 
+# The vendored Scalar bundle is pinned by SHA-256 (resources/scalar/manifest.json)
+# and checked in src/openapi.test.ts; same rule, same reason.
+services/core/resources/scalar/** -text
+
 # The CAByS snapshot fixture is deliberately missing a trailing newline (see
 # services/core/src/cabys/snapshot.test.ts). Pin LF so core.autocrlf cannot
 # rewrite it to CRLF on checkout, the same class of problem as the FE v4.4
