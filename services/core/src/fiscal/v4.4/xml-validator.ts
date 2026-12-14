@@ -123,18 +123,48 @@ export function deriveUnsignedSchema(xsdText: string): string {
     .replace(signaturePattern, "");
 }
 
+/** The constructs whose content is opaque to markup, and what closes them. */
+const OPAQUE_CONSTRUCTS = [
+  { open: "<!--", close: "-->" },
+  { open: "<![CDATA[", close: "]]>" },
+  { open: "<?", close: "?>" },
+] as const;
+
 /**
- * Detect a DTD / DOCTYPE declaration in raw XML, ignoring any content that sits
- * inside comments, CDATA, or (for the leading `<?xml … ?>`) the XML declaration.
- * Returns true if a real `<!DOCTYPE` appears in document markup.
+ * Detect a DTD / DOCTYPE declaration in raw XML, ignoring any literal
+ * `<!DOCTYPE` that sits inside a comment, a CDATA section or a processing
+ * instruction (including the leading `<?xml … ?>`).
+ *
+ * This is the XXE guard, so it must not be foolable. It walks the document once
+ * from the start, so each construct is closed by its own terminator. The earlier
+ * approach stripped comments and then CDATA with two regexes, and a processing
+ * instruction such as `<?p <!-- ?><!DOCTYPE …>` made the comment regex swallow a
+ * real DOCTYPE up to some later `-->`, so the document passed the guard.
+ *
+ * A construct that never closes makes the document malformed, which the parser
+ * rejects anyway; the remainder is still checked, so a DOCTYPE after an
+ * unterminated opener is reported rather than assumed to be hidden.
  */
 export function containsDoctype(xml: string): boolean {
-  // Strip comments and CDATA sections so a literal "<!DOCTYPE" inside them does
-  // not trigger a false positive, then look for a DOCTYPE markup declaration.
-  const stripped = xml
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
-  return /<!DOCTYPE/i.test(stripped);
+  let position = 0;
+  while (position < xml.length) {
+    const open = xml.indexOf("<", position);
+    if (open === -1) return false;
+
+    const construct = OPAQUE_CONSTRUCTS.find(({ open: opener }) =>
+      xml.startsWith(opener, open),
+    );
+    if (construct === undefined) {
+      if (xml.slice(open, open + 9).toUpperCase() === "<!DOCTYPE") return true;
+      position = open + 1;
+      continue;
+    }
+
+    const close = xml.indexOf(construct.close, open + construct.open.length);
+    if (close === -1) return /<!DOCTYPE/i.test(xml.slice(open));
+    position = close + construct.close.length;
+  }
+  return false;
 }
 
 interface ValidateOptions {
