@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   archiveBatch,
   artifactRelativePath,
@@ -127,18 +130,65 @@ describe("artifact archival", () => {
     );
   });
 
-  test("real filesystem sink round-trips", async () => {
-    const root = `/tmp/opencode/archive-test-${Date.now()}`;
-    const sink = filesystemArchiveSink(root);
-    const batch = [
-      artifact({
-        invoiceId: "22222222-2222-4222-8222-222222222222",
-        artifactType: "hacienda_response_xml",
-      }),
-    ];
+  describe("real filesystem sink", () => {
+    async function withPrivateRoot(run: (root: string) => Promise<void>) {
+      // mkdtemp gives an unpredictable, owner-only directory, and it is removed
+      // afterwards: a fixed name under /tmp is both guessable and left behind.
+      const root = await mkdtemp(join(tmpdir(), "timbre-archive-test-"));
+      try {
+        await run(root);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    }
 
-    const { outcome } = await archiveBatch(batch, sink);
-    expect(outcome.archived).toBe(1);
-    expect(await sink.exists(artifactRelativePath(batch[0]!))).toBe(true);
+    test("round-trips", async () => {
+      await withPrivateRoot(async (root) => {
+        const sink = filesystemArchiveSink(root);
+        const batch = [
+          artifact({
+            invoiceId: "22222222-2222-4222-8222-222222222222",
+            artifactType: "hacienda_response_xml",
+          }),
+        ];
+
+        const { outcome } = await archiveBatch(batch, sink);
+        expect(outcome.archived).toBe(1);
+        expect(await sink.exists(artifactRelativePath(batch[0]!))).toBe(true);
+        expect(await sink.read(artifactRelativePath(batch[0]!))).toEqual(
+          batch[0]!.content,
+        );
+      });
+    });
+
+    test("leaves only the final file behind, never a staging copy", async () => {
+      await withPrivateRoot(async (root) => {
+        const sink = filesystemArchiveSink(root);
+        const item = artifact();
+        const path = artifactRelativePath(item);
+
+        await sink.save(path, item.content);
+        await sink.save(path, item.content);
+
+        const names = await readdir(join(root, item.invoiceId));
+        expect(names).toEqual([path.split("/")[1]!]);
+        expect(names.some((name) => name.endsWith(".partial"))).toBe(false);
+      });
+    });
+
+    test("cleans up its staging file when the copy cannot be completed", async () => {
+      await withPrivateRoot(async (root) => {
+        const sink = filesystemArchiveSink(root);
+        const item = artifact();
+        const path = artifactRelativePath(item);
+        // A directory already sits where the file must go, so the final rename fails.
+        await sink.save(`${path}/blocker`, item.content);
+
+        await expect(sink.save(path, item.content)).rejects.toThrow();
+
+        const names = await readdir(join(root, item.invoiceId));
+        expect(names.filter((name) => name.endsWith(".partial"))).toEqual([]);
+      });
+    });
   });
 });
