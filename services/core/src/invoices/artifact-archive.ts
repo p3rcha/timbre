@@ -16,8 +16,8 @@
  * fonts and the renderer that produced it all move on.
  */
 
-import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import {
@@ -43,6 +43,16 @@ export interface StrictArchiveSink extends ArchiveSink {
   read(relativePath: string): Promise<Uint8Array>;
 }
 
+/**
+ * A directory sink that never leaves a half-written copy at the final name.
+ *
+ * The caller deletes the database row as soon as `save` returns, so a copy that
+ * a crash or a full disk left truncated would be the only evidence left. Bytes
+ * go to a uniquely named staging file created exclusively (`wx`, so it can never
+ * follow a symlink or overwrite something that was already there), are flushed
+ * to disk, and only then renamed onto the final name. A crash leaves at worst a
+ * `*.partial` file, which `exists` and `read` never look at.
+ */
 export function filesystemArchiveSink(rootDir: string): StrictArchiveSink {
   const pathFor = (relativePath: string) => join(rootDir, relativePath);
   return {
@@ -57,7 +67,20 @@ export function filesystemArchiveSink(rootDir: string): StrictArchiveSink {
     async save(relativePath, content) {
       const absolute = pathFor(relativePath);
       await mkdir(dirname(absolute), { recursive: true });
-      await writeFile(absolute, content);
+      const staging = `${absolute}.${randomUUID()}.partial`;
+      try {
+        const handle = await open(staging, "wx");
+        try {
+          await handle.writeFile(content);
+          await handle.sync();
+        } finally {
+          await handle.close();
+        }
+        await rename(staging, absolute);
+      } catch (error) {
+        await rm(staging, { force: true });
+        throw error;
+      }
     },
     async read(relativePath) {
       return new Uint8Array(await readFile(pathFor(relativePath)));
