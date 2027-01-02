@@ -48,7 +48,7 @@
     "react": "^19.3.1",
     "reflect-metadata": "^0.2.2",
     "xadesjs": "^3.1.0",
-    "xmldsigjs": "^2.8.7",
+    "xmldsigjs": "^3.1.0",
     "xpath": "^0.1.0",
     "zod": "^4.6.7"
   },
