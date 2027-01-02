@@ -40,7 +40,7 @@
     "bullmq": "^6.7.13",
     "decimal.js": "^10.6.0",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.12.30",
+    "hono": "^5.0.1",
     "ioredis": "^6.1.1",
     "node-forge": "^1.4.4",
     "postgres": "^3.4.9",
